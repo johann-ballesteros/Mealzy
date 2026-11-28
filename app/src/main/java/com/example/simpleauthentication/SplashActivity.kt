@@ -17,7 +17,7 @@ class SplashActivity : AppCompatActivity() {
             val user = FirebaseAuth.getInstance().currentUser
 
             if (user != null) {
-                val intent = Intent(this, HomeActivity::class.java)
+                val intent = Intent(this, MealPlanActivity::class.java)
                 startActivity(intent)
             } else {
                 val intent = Intent(this, MainActivity::class.java)

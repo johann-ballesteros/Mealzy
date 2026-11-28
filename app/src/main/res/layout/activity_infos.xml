@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#171717"
@@ -70,30 +71,35 @@
             android:layout_height="wrap_content">
 
             <RadioButton
+                android:id="@+id/rbSedentary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Sedentary"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbLightlyActive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Lightly Active"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbModeratelyActive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Moderately Active"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbActive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Active"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbVeryActive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Very Active"
@@ -177,24 +183,28 @@
             android:layout_height="wrap_content">
 
             <RadioButton
+                android:id="@+id/rbSpeed025"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="0.25 kg a week"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbSpeed050"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="0.5 kg a week"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbSpeed075"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="0.75 kg a week"
                 android:textColor="#FFFFFF" />
 
             <RadioButton
+                android:id="@+id/rbSpeed100"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="1 kg a week"

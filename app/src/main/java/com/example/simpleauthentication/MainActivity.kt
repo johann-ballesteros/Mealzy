@@ -46,16 +46,21 @@ class MainActivity : AppCompatActivity() {
                                     .get()
                                     .addOnSuccessListener { document ->
 
-                                        val fullName = document.getString("fullName")
-                                        val username = document.getString("username")
-
-                                        val intent = Intent(this, HomeActivity::class.java)
-
-                                        intent.putExtra("fullName", fullName)
-                                        intent.putExtra("username", username)
-
-                                        startActivity(intent)
-                                        finish()
+                                        if (document.exists()) {
+                                            val intent = Intent(
+                                                this,
+                                                MealPlanActivity::class.java
+                                            )
+                                            startActivity(intent)
+                                            finish()
+                                        } else {
+                                            val intent = Intent(
+                                                this,
+                                                InfosActivity::class.java
+                                            )
+                                            startActivity(intent)
+                                            finish()
+                                        }
                                     }
                                     .addOnFailureListener { error ->
 

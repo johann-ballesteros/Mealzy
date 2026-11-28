@@ -73,7 +73,12 @@ class RegisterActivity : AppCompatActivity() {
                                             Toast.LENGTH_SHORT
                                         ).show()
 
-                                        auth.signOut()
+                                        val intent = android.content.Intent(
+                                            this,
+                                            InfosActivity::class.java
+                                        )
+
+                                        startActivity(intent)
                                         finish()
                                     }
                                     .addOnFailureListener { e ->

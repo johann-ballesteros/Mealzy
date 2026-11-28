@@ -1,3 +1,4 @@
+
 package com.example.simpleauthentication
 
 import android.content.Intent
@@ -8,12 +9,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : AppCompatActivity() {
 
     val auth = FirebaseAuth.getInstance()
-    val db = FirebaseFirestore.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,39 +37,19 @@ class MainActivity : AppCompatActivity() {
 
                         if (task.isSuccessful) {
 
-                            val uid = auth.currentUser?.uid
+                            Toast.makeText(
+                                this,
+                                "Login successful!",
+                                Toast.LENGTH_SHORT
+                            ).show()
 
-                            if (uid != null) {
+                            val intent = Intent(
+                                this,
+                                MealPlanActivity::class.java
+                            )
 
-                                db.collection("users").document(uid)
-                                    .get()
-                                    .addOnSuccessListener { document ->
-
-                                        if (document.exists()) {
-                                            val intent = Intent(
-                                                this,
-                                                MealPlanActivity::class.java
-                                            )
-                                            startActivity(intent)
-                                            finish()
-                                        } else {
-                                            val intent = Intent(
-                                                this,
-                                                InfosActivity::class.java
-                                            )
-                                            startActivity(intent)
-                                            finish()
-                                        }
-                                    }
-                                    .addOnFailureListener { error ->
-
-                                        Toast.makeText(
-                                            this,
-                                            "Unable to retrieve user information: ${error.message}",
-                                            Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                            }
+                            startActivity(intent)
+                            finish()
 
                         } else {
                             Toast.makeText(

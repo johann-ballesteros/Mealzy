@@ -1,6 +1,7 @@
 
 package com.example.simpleauthentication
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -67,15 +68,17 @@ class RegisterActivity : AppCompatActivity() {
                                     .set(userData)
                                     .addOnSuccessListener {
 
+                                        auth.signOut()
+
                                         Toast.makeText(
                                             this,
-                                            "Registration successful!",
+                                            "Registration successful! Please log in.",
                                             Toast.LENGTH_SHORT
                                         ).show()
 
-                                        val intent = android.content.Intent(
+                                        val intent = Intent(
                                             this,
-                                            InfosActivity::class.java
+                                            MainActivity::class.java
                                         )
 
                                         startActivity(intent)

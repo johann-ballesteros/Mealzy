@@ -13,6 +13,11 @@
         android:theme="@style/Theme.SimpleAuthentication">
         <activity
             android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".SplashActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -27,10 +32,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".HomeActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".SplashActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

@@ -90,7 +90,7 @@
                         android:backgroundTint="#D8F0CE"
                         android:text="Breakfast"
                         android:textColor="#315B2B"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <Button
                         android:id="@+id/btnLunch"

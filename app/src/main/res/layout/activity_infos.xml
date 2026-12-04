@@ -1,225 +1,389 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#171717"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    android:background="#F5F5F5">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:padding="15dp">
 
-        <TextView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Let's personalize your plan!"
-            android:textColor="#FFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="24dp" />
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="25dp"
+            app:cardElevation="8dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Gender"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/rgGender"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp">
-
-            <RadioButton
-                android:id="@+id/rbMale"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Male"
-                android:textColor="#FFFFFF" />
+                android:orientation="vertical"
+                android:padding="18dp">
 
-            <RadioButton
-                android:id="@+id/rbFemale"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Female"
-                android:textColor="#FFFFFF" />
-        </RadioGroup>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#E3FFA0"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="2dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#444444"
-            android:layout_marginVertical="20dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="How active are you?"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="MEALZLY"
+                            android:textColor="#719D0B"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.15"/>
 
-        <RadioGroup
-            android:id="@+id/rgActivity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Let's personalize your plan!"
+                            android:textSize="25sp"
+                            android:textStyle="bold"
+                            android:textColor="#222222"
+                            android:layout_marginTop="15dp"/>
 
-            <RadioButton
-                android:id="@+id/rbSedentary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Sedentary"
-                android:textColor="#FFFFFF" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tell us a little about yourself so we can create a plan that suits your goals."
+                            android:textSize="14sp"
+                            android:textColor="#718C43"
+                            android:layout_marginTop="8dp"/>
 
-            <RadioButton
-                android:id="@+id/rbLightlyActive"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Lightly Active"
-                android:textColor="#FFFFFF" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="YOUR PERSONAL INFORMATION"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="#719D0B"
+                            android:layout_marginTop="20dp"/>
 
-            <RadioButton
-                android:id="@+id/rbModeratelyActive"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Moderately Active"
-                android:textColor="#FFFFFF" />
+                        <ProgressBar
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="7dp"
+                            android:progress="100"
+                            android:progressTint="#719D0B"
+                            android:progressBackgroundTint="#C9E58C"
+                            android:layout_marginTop="8dp"/>
 
-            <RadioButton
-                android:id="@+id/rbActive"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Active"
-                android:textColor="#FFFFFF" />
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
 
-            <RadioButton
-                android:id="@+id/rbVeryActive"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Very Active"
-                android:textColor="#FFFFFF" />
-        </RadioGroup>
+                <!-- GENDER -->
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#444444"
-            android:layout_marginVertical="20dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="01  |  Gender"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="25dp"
+                    android:layout_marginBottom="10dp"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Weight"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#F7FBEF"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="1dp">
 
-        <EditText
-            android:id="@+id/etWeight"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter your current weight"
-            android:inputType="numberDecimal"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#999999"
-            android:backgroundTint="#8BC34A" />
+                    <RadioGroup
+                        android:id="@+id/rgGender"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Height"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+                        <RadioButton
+                            android:id="@+id/rbMale"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Male"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
 
-        <EditText
-            android:id="@+id/etHeight"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter your height (cm)"
-            android:inputType="numberDecimal"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#999999"
-            android:backgroundTint="#8BC34A" />
+                        <RadioButton
+                            android:id="@+id/rbFemale"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Female"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Aim Weight"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+                    </RadioGroup>
+                </androidx.cardview.widget.CardView>
 
-        <EditText
-            android:id="@+id/etAimWeight"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter your target weight"
-            android:inputType="numberDecimal"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#999999"
-            android:backgroundTint="#8BC34A" />
+                <!-- ACTIVITY LEVEL -->
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="How fast do you want to reach your goal?"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="02  |  Activity Level"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="25dp"
+                    android:layout_marginBottom="10dp"/>
 
-        <RadioGroup
-            android:id="@+id/rgSpeed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="How active are you on a typical week?"
+                    android:textSize="13sp"
+                    android:textColor="#718C43"
+                    android:layout_marginBottom="8dp"/>
 
-            <RadioButton
-                android:id="@+id/rbSpeed025"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="0.25 kg a week"
-                android:textColor="#FFFFFF" />
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#F7FBEF"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="1dp">
 
-            <RadioButton
-                android:id="@+id/rbSpeed050"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="0.5 kg a week"
-                android:textColor="#FFFFFF" />
+                    <RadioGroup
+                        android:id="@+id/rgActivity"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="10dp">
 
-            <RadioButton
-                android:id="@+id/rbSpeed075"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="0.75 kg a week"
-                android:textColor="#FFFFFF" />
+                        <RadioButton
+                            android:id="@+id/rbSedentary"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Sedentary"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
 
-            <RadioButton
-                android:id="@+id/rbSpeed100"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="1 kg a week"
-                android:textColor="#FFFFFF" />
-        </RadioGroup>
+                        <RadioButton
+                            android:id="@+id/rbLight"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Lightly Active"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
 
-        <Button
-            android:id="@+id/btnNextInfo"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Next"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:backgroundTint="#4F7942"
-            android:layout_marginTop="24dp" />
+                        <RadioButton
+                            android:id="@+id/rbModerate"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Moderately Active"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
 
-    </LinearLayout>
-</ScrollView>
+                        <RadioButton
+                            android:id="@+id/rbActive"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Active"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
+
+                        <RadioButton
+                            android:id="@+id/rbVeryActive"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="Very Active"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
+
+                    </RadioGroup>
+                </androidx.cardview.widget.CardView>
+
+                <!-- WEIGHT DETAILS -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="03  |  Body Measurements"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="25dp"
+                    android:layout_marginBottom="5dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Enter your measurements below."
+                    android:textSize="13sp"
+                    android:textColor="#718C43"
+                    android:layout_marginBottom="12dp"/>
+
+                <!-- CURRENT WEIGHT -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Current Weight (kg)"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"/>
+
+                <EditText
+                    android:id="@+id/etCurrentWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:hint="Enter your current weight"
+                    android:inputType="numberDecimal"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999"
+                    android:backgroundTint="#719D0B"
+                    android:padding="10dp"/>
+
+                <!-- AIM WEIGHT -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Aim Weight (kg)"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="15dp"/>
+
+                <EditText
+                    android:id="@+id/etGoalWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:hint="Enter your target weight"
+                    android:inputType="numberDecimal"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999"
+                    android:backgroundTint="#719D0B"
+                    android:padding="10dp"/>
+
+                <!-- HEIGHT -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Height (cm)"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="15dp"/>
+
+                <EditText
+                    android:id="@+id/etHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:hint="Enter your height"
+                    android:inputType="numberDecimal"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999"
+                    android:backgroundTint="#719D0B"
+                    android:padding="10dp"/>
+
+                <!-- WEIGHT LOSS SPEED -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="04  |  Goal Speed"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="25dp"
+                    android:layout_marginBottom="5dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="How fast do you want to reach your goal?"
+                    android:textSize="13sp"
+                    android:textColor="#718C43"
+                    android:layout_marginBottom="10dp"/>
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#F7FBEF"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="1dp">
+
+                    <RadioGroup
+                        android:id="@+id/rgSpeed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="10dp">
+
+                        <RadioButton
+                            android:id="@+id/rbSpeed025"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="0.25 kg per week"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
+
+                        <RadioButton
+                            android:id="@+id/rbSpeed05"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="0.5 kg per week"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
+
+                        <RadioButton
+                            android:id="@+id/rbSpeed075"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="0.75 kg per week"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
+
+                        <RadioButton
+                            android:id="@+id/rbSpeed1"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:text="1 kg per week"
+                            android:textColor="#222222"
+                            android:buttonTint="#719D0B"/>
+
+                    </RadioGroup>
+                </androidx.cardview.widget.CardView>
+
+                <!-- NEXT BUTTON -->
+
+                <Button
+                    android:id="@+id/btnNextInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:text="Continue to My Plan"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:textAllCaps="false"
+                    android:backgroundTint="#719D0B"
+                    android:layout_marginTop="30dp"
+                    android:layout_marginBottom="10dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Your information will help personalize your plan."
+                    android:textSize="11sp"
+                    android:textColor="#718C43"
+                    android:gravity="center"
+                    android:layout_marginBottom="10dp"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </ScrollView>
+</LinearLayout>

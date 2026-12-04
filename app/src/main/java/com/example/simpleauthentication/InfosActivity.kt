@@ -1,4 +1,3 @@
-
 package com.example.simpleauthentication
 
 import android.content.Intent
@@ -24,9 +23,10 @@ class InfosActivity : AppCompatActivity() {
         val rgActivity = findViewById<RadioGroup>(R.id.rgActivity)
         val rgSpeed = findViewById<RadioGroup>(R.id.rgSpeed)
 
-        val etWeight = findViewById<EditText>(R.id.etWeight)
+        val etAge = findViewById<EditText>(R.id.etAge)
+        val etWeight = findViewById<EditText>(R.id.etCurrentWeight)
         val etHeight = findViewById<EditText>(R.id.etHeight)
-        val etAimWeight = findViewById<EditText>(R.id.etAimWeight)
+        val etAimWeight = findViewById<EditText>(R.id.etGoalWeight)
 
         val btnNextInfo = findViewById<Button>(R.id.btnNextInfo)
 
@@ -36,16 +36,26 @@ class InfosActivity : AppCompatActivity() {
             val activityId = rgActivity.checkedRadioButtonId
             val speedId = rgSpeed.checkedRadioButtonId
 
+            val age = etAge.text.toString().trim().toIntOrNull()
             val weight = etWeight.text.toString().toDoubleOrNull()
             val height = etHeight.text.toString().toDoubleOrNull()
             val aimWeight = etAimWeight.text.toString().toDoubleOrNull()
 
             if (genderId == -1 || activityId == -1 || speedId == -1 ||
-                weight == null || height == null || aimWeight == null
+                age == null || weight == null || height == null || aimWeight == null
             ) {
                 Toast.makeText(
                     this,
                     "Please complete all fields",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            if (age < 10 || age > 100) {
+                Toast.makeText(
+                    this,
+                    "Please enter an age between 10 and 100",
                     Toast.LENGTH_SHORT
                 ).show()
                 return@setOnClickListener
@@ -68,8 +78,8 @@ class InfosActivity : AppCompatActivity() {
 
             val activity = when (activityId) {
                 R.id.rbSedentary -> "Sedentary"
-                R.id.rbLightlyActive -> "Lightly Active"
-                R.id.rbModeratelyActive -> "Moderately Active"
+                R.id.rbLight -> "Lightly Active"
+                R.id.rbModerate -> "Moderately Active"
                 R.id.rbActive -> "Active"
                 R.id.rbVeryActive -> "Very Active"
                 else -> ""
@@ -77,9 +87,9 @@ class InfosActivity : AppCompatActivity() {
 
             val speed = when (speedId) {
                 R.id.rbSpeed025 -> "0.25 kg a week"
-                R.id.rbSpeed050 -> "0.5 kg a week"
+                R.id.rbSpeed05 -> "0.5 kg a week"
                 R.id.rbSpeed075 -> "0.75 kg a week"
-                R.id.rbSpeed100 -> "1 kg a week"
+                R.id.rbSpeed1 -> "1 kg a week"
                 else -> ""
             }
 

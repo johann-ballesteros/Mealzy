@@ -42,7 +42,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="MEALZLY"
+                            android:text="MEALZY"
                             android:textColor="#719D0B"
                             android:textSize="14sp"
                             android:textStyle="bold"
@@ -130,12 +130,43 @@
                     </RadioGroup>
                 </androidx.cardview.widget.CardView>
 
+                <!-- AGE -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="02  |  Age"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#222222"
+                    android:layout_marginTop="25dp"
+                    android:layout_marginBottom="5dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Enter your age (10 to 100)."
+                    android:textSize="13sp"
+                    android:textColor="#718C43"
+                    android:layout_marginBottom="12dp"/>
+
+                <EditText
+                    android:id="@+id/etAge"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:hint="Enter your age"
+                    android:inputType="number"
+                    android:textColor="#222222"
+                    android:textColorHint="#999999"
+                    android:backgroundTint="#719D0B"
+                    android:padding="10dp"/>
+
                 <!-- ACTIVITY LEVEL -->
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="02  |  Activity Level"
+                    android:text="03  |  Activity Level"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="#222222"
@@ -211,7 +242,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="03  |  Body Measurements"
+                    android:text="04  |  Body Measurements"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="#222222"
@@ -296,7 +327,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="04  |  Goal Speed"
+                    android:text="05  |  Goal Speed"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="#222222"

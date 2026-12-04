@@ -1,125 +1,204 @@
+
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="#F7F9F3">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="#FFFFFF"
         android:fillViewport="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
-
-        <ImageView
-            android:id="@+id/ivProfilePicture"
-            android:layout_width="130dp"
-            android:layout_height="130dp"
-            android:src="@android:drawable/ic_menu_myplaces"
-            android:scaleType="centerInside"
-            android:contentDescription="Profile Picture"
-            android:layout_marginTop="30dp" />
-
-        <TextView
-            android:id="@+id/tvProfileName"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="User"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:layout_marginTop="12dp" />
+            android:orientation="vertical"
+            android:padding="22dp">
 
-        <TextView
-            android:id="@+id/tvProfileEmail"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="user@email.com"
-            android:textSize="14sp"
-            android:textColor="#777777"
-            android:layout_marginBottom="30dp" />
+            <!-- Profile Header -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="#E3FFA0"
+                app:cardCornerRadius="25dp"
+                app:cardElevation="4dp">
 
-        <Button
-            android:id="@+id/btnEditProfile"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Edit Profile"
-            android:gravity="center_vertical"
-            android:textColor="#333333"
-            android:backgroundTint="#E5E5E5"
-            android:layout_marginBottom="10dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="25dp">
 
-        <Button
-            android:id="@+id/btnChangePassword"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Change Password"
-            android:gravity="center_vertical"
-            android:textColor="#333333"
-            android:backgroundTint="#E5E5E5"
-            android:layout_marginBottom="10dp" />
+                    <FrameLayout
+                        android:layout_width="125dp"
+                        android:layout_height="125dp">
 
-        <Button
-            android:id="@+id/btnHistory"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="History"
-            android:gravity="center_vertical"
-            android:textColor="#333333"
-            android:backgroundTint="#E5E5E5"
-            android:layout_marginBottom="10dp" />
+                        <ImageView
+                            android:id="@+id/ivProfilePicture"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:src="@android:drawable/ic_menu_myplaces"
+                            android:scaleType="centerInside"
+                            android:background="#FFFFFF"
+                            android:padding="25dp"
+                            android:contentDescription="Profile Picture"/>
 
-        <Button
-            android:id="@+id/btnInformation"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Information"
-            android:gravity="center_vertical"
-            android:textColor="#333333"
-            android:backgroundTint="#E5E5E5"
-            android:layout_marginBottom="10dp" />
+                    </FrameLayout>
 
-        <Button
-            android:id="@+id/btnLogout"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Log Out"
-            android:gravity="center_vertical"
-            android:textColor="#333333"
-            android:backgroundTint="#E5E5E5"
-            android:layout_marginBottom="10dp" />
+                    <TextView
+                        android:id="@+id/tvProfileName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="User"
+                        android:textSize="25sp"
+                        android:textStyle="bold"
+                        android:textColor="#26351F"
+                        android:layout_marginTop="14dp"/>
 
-        <Button
-            android:id="@+id/btnCustomerService"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Customer Service"
-            android:gravity="center_vertical"
-            android:textColor="#333333"
-            android:backgroundTint="#E5E5E5" />
+                    <TextView
+                        android:id="@+id/tvProfileEmail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="user@email.com"
+                        android:textSize="14sp"
+                        android:textColor="#64734F"
+                        android:layout_marginTop="5dp"/>
 
-    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
+            <!-- Account Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ACCOUNT SETTINGS"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#718C43"
+                android:layout_marginTop="28dp"
+                android:layout_marginBottom="12dp"/>
+
+            <Button
+                android:id="@+id/btnEditProfile"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="Edit Profile"
+                android:textColor="#333333"
+                android:textSize="15sp"
+                android:drawableStart="@android:drawable/ic_menu_edit"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical|start"
+                android:paddingStart="18dp"
+                android:stateListAnimator="@null"/>
+
+            <Button
+                android:id="@+id/btnChangePassword"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="Change Password"
+                android:textColor="#333333"
+                android:textSize="15sp"
+                android:drawableStart="@android:drawable/ic_lock_lock"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical|start"
+                android:paddingStart="18dp"
+                android:stateListAnimator="@null"/>
+
+            <Button
+                android:id="@+id/btnHistory"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="History"
+                android:textColor="#333333"
+                android:textSize="15sp"
+                android:drawableStart="@android:drawable/ic_menu_recent_history"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical|start"
+                android:paddingStart="18dp"
+                android:stateListAnimator="@null"/>
+
+            <Button
+                android:id="@+id/btnInformation"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="Information"
+                android:textColor="#333333"
+                android:textSize="15sp"
+                android:drawableStart="@android:drawable/ic_menu_info_details"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical|start"
+                android:paddingStart="18dp"
+                android:stateListAnimator="@null"/>
+
+            <!-- Support Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SUPPORT"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#718C43"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="12dp"/>
+
+            <Button
+                android:id="@+id/btnCustomerService"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="10dp"
+                android:backgroundTint="#FFFFFF"
+                android:text="Customer Service"
+                android:textColor="#333333"
+                android:textSize="15sp"
+                android:drawableStart="@android:drawable/ic_menu_help"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical|start"
+                android:paddingStart="18dp"
+                android:stateListAnimator="@null"/>
+
+            <Button
+                android:id="@+id/btnLogout"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginBottom="15dp"
+                android:backgroundTint="#FCE8E6"
+                android:text="Log Out"
+                android:textColor="#B3261E"
+                android:textSize="15sp"
+                android:drawableStart="@android:drawable/ic_lock_power_off"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical|start"
+                android:paddingStart="18dp"
+                android:stateListAnimator="@null"/>
+
+        </LinearLayout>
     </ScrollView>
 
     <!-- Bottom Navigation -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="65dp"
+        android:layout_height="70dp"
         android:background="#FFFFFF"
         android:elevation="8dp"
         android:gravity="center"
         android:orientation="horizontal">
 
+        <!-- Meal Plan -->
         <LinearLayout
             android:id="@+id/btnMealPlan"
             android:layout_width="0dp"
@@ -129,19 +208,21 @@
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="25dp"
+                android:layout_height="25dp"
                 android:src="@android:drawable/ic_menu_month"
-                android:tint="#777777" />
+                android:tint="#999999"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Meal Plan"
-                android:textColor="#777777"
-                android:textSize="12sp" />
+                android:textColor="#999999"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp"/>
         </LinearLayout>
 
+        <!-- Log Meal -->
         <LinearLayout
             android:id="@+id/btnLogMeal"
             android:layout_width="0dp"
@@ -151,19 +232,21 @@
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="25dp"
+                android:layout_height="25dp"
                 android:src="@android:drawable/ic_input_add"
-                android:tint="#4F7942" />
+                android:tint="#999999"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Log Meal"
-                android:textColor="#4F7942"
-                android:textSize="12sp" />
+                android:textColor="#999999"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp"/>
         </LinearLayout>
 
+        <!-- Profile -->
         <LinearLayout
             android:id="@+id/btnProfile"
             android:layout_width="0dp"
@@ -173,18 +256,21 @@
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="25dp"
+                android:layout_height="25dp"
                 android:src="@android:drawable/ic_menu_myplaces"
-                android:tint="#777777" />
+                android:tint="#648F0B"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Profile"
-                android:textColor="#777777"
-                android:textSize="12sp" />
+                android:textColor="#648F0B"
+                android:textStyle="bold"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp"/>
         </LinearLayout>
 
     </LinearLayout>
+
 </LinearLayout>

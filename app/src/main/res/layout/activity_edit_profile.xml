@@ -1,115 +1,250 @@
+
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"
+    android:background="#F7F9F3"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Edit Profile"
-            android:textSize="26sp"
+            android:textSize="27sp"
             android:textStyle="bold"
-            android:textColor="#222222"
+            android:textColor="#26351F"
             android:gravity="center"
-            android:layout_marginBottom="30dp" />
+            android:layout_marginTop="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Keep your personal information updated"
+            android:textSize="13sp"
+            android:textColor="#78836E"
+            android:gravity="center"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="24dp"/>
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <!-- Personal Information -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:text="PERSONAL INFORMATION"
+                    android:textColor="#648F0B"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Full Name"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditName"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_login_input"
+                    android:hint="Enter your name"
+                    android:inputType="textPersonName"
+                    android:padding="13dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Age"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditAge"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_login_input"
+                    android:hint="Enter your age"
+                    android:inputType="number"
+                    android:padding="13dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Gender"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spEditGender"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="20dp"
+                    android:backgroundTint="#648F0B"
+                    android:entries="@array/gender_options" />
+
+                <!-- Body Information -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:text="BODY INFORMATION"
+                    android:textColor="#648F0B"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Current Weight (kg)"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_login_input"
+                    android:hint="Enter your current weight"
+                    android:inputType="numberDecimal"
+                    android:padding="13dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Height (cm)"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_login_input"
+                    android:hint="Enter your height"
+                    android:inputType="numberDecimal"
+                    android:padding="13dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Goal Weight (kg)"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etEditGoalWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="@drawable/bg_login_input"
+                    android:hint="Enter your goal weight"
+                    android:inputType="numberDecimal"
+                    android:padding="13dp"
+                    android:singleLine="true"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <!-- Activity Information -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:text="ACTIVITY INFORMATION"
+                    android:textColor="#648F0B"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Activity Level"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spEditActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:backgroundTint="#648F0B"
+                    android:entries="@array/activity_options" />
+
+                <Button
+                    android:id="@+id/btnSaveProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="28dp"
+                    android:backgroundTint="#648F0B"
+                    android:stateListAnimator="@null"
+                    android:text="SAVE CHANGES"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Name"
-            android:textColor="#333333"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/etEditName"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter your name"
-            android:singleLine="true"
-            android:inputType="textPersonName"
-            android:backgroundTint="#4F7942"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Weight"
-            android:textColor="#333333"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/etEditWeight"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter your weight"
-            android:inputType="numberDecimal"
-            android:backgroundTint="#4F7942"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Height"
-            android:textColor="#333333"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/etEditHeight"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter your height"
-            android:inputType="numberDecimal"
-            android:backgroundTint="#4F7942"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Gender"
-            android:textColor="#333333"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spEditGender"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:entries="@array/gender_options"
-            android:backgroundTint="#4F7942"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Activity Level"
-            android:textColor="#333333"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spEditActivity"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:entries="@array/activity_options"
-            android:backgroundTint="#4F7942"
-            android:layout_marginBottom="15dp" />
-
-        <Button
-            android:id="@+id/btnSaveProfile"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Save"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:backgroundTint="#4F7942"
-            android:layout_marginTop="30dp" />
+            android:layout_gravity="center"
+            android:text="MEALZY • YOUR HEALTHY LIFESTYLE"
+            android:textSize="10sp"
+            android:textColor="#849078"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="15dp"/>
 
     </LinearLayout>
 </ScrollView>

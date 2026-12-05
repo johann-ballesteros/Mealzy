@@ -1,4 +1,3 @@
-
 package com.example.simpleauthentication
 
 import android.content.Intent
@@ -43,13 +42,7 @@ class MainActivity : AppCompatActivity() {
                                 Toast.LENGTH_SHORT
                             ).show()
 
-                            val intent = Intent(
-                                this,
-                                MealPlanActivity::class.java
-                            )
-
-                            startActivity(intent)
-                            finish()
+                            Router.route(this)
 
                         } else {
                             Toast.makeText(

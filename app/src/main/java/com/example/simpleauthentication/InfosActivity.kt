@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlin.math.roundToInt
 
 class InfosActivity : AppCompatActivity() {
@@ -108,9 +109,11 @@ class InfosActivity : AppCompatActivity() {
 
             btnNextInfo.isEnabled = false
 
+            // merge: works even if the users/{uid} doc is missing, and keeps
+            // fullName / email / username when it exists
             db.collection("users")
                 .document(user.uid)
-                .update(userData as Map<String, Any>)
+                .set(userData, SetOptions.merge())
                 .addOnSuccessListener {
                     Toast.makeText(
                         this,
@@ -118,7 +121,9 @@ class InfosActivity : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
 
-                    startActivity(Intent(this, MealPlanActivity::class.java))
+                    val intent = Intent(this, MealPlanActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
                     finish()
                 }
                 .addOnFailureListener { error ->

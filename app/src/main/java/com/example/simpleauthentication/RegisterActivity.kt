@@ -1,8 +1,8 @@
-
 package com.example.simpleauthentication
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -43,6 +43,9 @@ class RegisterActivity : AppCompatActivity() {
             ) {
                 Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show()
 
+            } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_SHORT).show()
+
             } else if (password != confirmPassword) {
                 Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
 
@@ -62,24 +65,25 @@ class RegisterActivity : AppCompatActivity() {
                                 userData["fullName"] = fullName
                                 userData["email"] = email
                                 userData["username"] = username
+                                userData["profileCompleted"] = false
 
                                 db.collection("users")
                                     .document(user.uid)
                                     .set(userData)
                                     .addOnSuccessListener {
 
-                                        auth.signOut()
-
                                         Toast.makeText(
                                             this,
-                                            "Registration successful! Please log in.",
+                                            "Account created! Let's set up your profile.",
                                             Toast.LENGTH_SHORT
                                         ).show()
 
                                         val intent = Intent(
                                             this,
-                                            MainActivity::class.java
+                                            InfosActivity::class.java
                                         )
+                                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                                Intent.FLAG_ACTIVITY_CLEAR_TASK
 
                                         startActivity(intent)
                                         finish()

@@ -1,4 +1,3 @@
-
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -60,7 +59,7 @@
                     android:background="@drawable/bg_login_input"
                     android:drawableStart="@android:drawable/ic_menu_myplaces"
                     android:drawablePadding="12dp"
-                    android:hint="Username or Email"
+                    android:hint="Email"
                     android:textSize="15sp"
                     android:textColor="#222222"
                     android:textColorHint="#888888"

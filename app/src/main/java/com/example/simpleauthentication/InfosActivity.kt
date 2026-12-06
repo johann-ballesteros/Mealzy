@@ -128,16 +128,7 @@ class InfosActivity : AppCompatActivity() {
                 .document(user.uid)
                 .set(userData, SetOptions.merge())
                 .addOnSuccessListener {
-                    val message = if (result.hitFloor) {
-                        "That speed was too aggressive, so your goal was set to the " +
-                                "safe minimum: ${result.kcal} kcal"
-                    } else {
-                        "Your daily goal: ${result.kcal} kcal"
-                    }
-                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-
-                    // TODO (next step): open PlanActivity instead
-                    val intent = Intent(this, MealPlanActivity::class.java)
+                    val intent = Intent(this, PlanActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
                     finish()

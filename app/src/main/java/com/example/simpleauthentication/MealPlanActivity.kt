@@ -83,17 +83,7 @@ class MealPlanActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddDinner).setOnClickListener { openLogMeal("Dinner") }
         findViewById<Button>(R.id.btnAddSnacks).setOnClickListener { openLogMeal("Snacks") }
 
-        findViewById<LinearLayout>(R.id.btnMealPlan).setOnClickListener {
-            // Already on Meal Plan
-        }
-
-        findViewById<LinearLayout>(R.id.btnLogMeal).setOnClickListener {
-            startActivity(Intent(this, LogMealActivity::class.java))
-        }
-
-        findViewById<LinearLayout>(R.id.btnProfile).setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
+        BottomNav.setup(this, BottomNav.Tab.MEAL_PLAN)
 
         highlightSelectedDay()
     }

@@ -40,17 +40,7 @@ class ProfileActivity : AppCompatActivity() {
         tvProfileEmail = findViewById(R.id.tvProfileEmail)
 
         // Bottom navigation
-        findViewById<LinearLayout>(R.id.btnMealPlan).setOnClickListener {
-            startActivity(Intent(this, MealPlanActivity::class.java))
-        }
-
-        findViewById<LinearLayout>(R.id.btnLogMeal).setOnClickListener {
-            startActivity(Intent(this, LogMealActivity::class.java))
-        }
-
-        findViewById<LinearLayout>(R.id.btnProfile).setOnClickListener {
-            // Already on Profile
-        }
+        BottomNav.setup(this, BottomNav.Tab.PROFILE)
 
         // Account settings
         findViewById<Button>(R.id.btnEditProfile).setOnClickListener {

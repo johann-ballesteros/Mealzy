@@ -219,18 +219,7 @@ class LogMealActivity : AppCompatActivity() {
     }
 
     // ---------- Bottom nav ----------
-
     private fun setupBottomNav() {
-        findViewById<LinearLayout>(R.id.btnMealPlan).setOnClickListener {
-            startActivity(Intent(this, MealPlanActivity::class.java))
-        }
-
-        findViewById<LinearLayout>(R.id.btnLogMeal).setOnClickListener {
-            // Already on Log Meal
-        }
-
-        findViewById<LinearLayout>(R.id.btnProfile).setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
+        BottomNav.setup(this, BottomNav.Tab.LOG_MEAL)
     }
 }

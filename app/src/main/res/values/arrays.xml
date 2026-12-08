@@ -13,4 +13,11 @@
         <item>Active</item>
         <item>Very Active</item>
     </string-array>
+
+    <string-array name="speed_options">
+        <item>0.25 kg per week</item>
+        <item>0.5 kg per week</item>
+        <item>0.75 kg per week</item>
+        <item>1 kg per week</item>
+    </string-array>
 </resources>

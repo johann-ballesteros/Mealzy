@@ -14,6 +14,15 @@
         android:orientation="vertical"
         android:padding="22dp">
 
+        <ImageButton
+            android:id="@+id/btnEditBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@android:drawable/ic_media_previous"
+            android:tint="#648F0B" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,7 +31,7 @@
             android:textStyle="bold"
             android:textColor="#26351F"
             android:gravity="center"
-            android:layout_marginTop="12dp"/>
+            android:layout_marginTop="4dp"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -185,7 +194,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
-                    android:layout_marginBottom="20dp"
+                    android:layout_marginBottom="16dp"
                     android:background="@drawable/bg_login_input"
                     android:hint="Enter your goal weight"
                     android:inputType="numberDecimal"
@@ -193,6 +202,23 @@
                     android:singleLine="true"
                     android:textColor="#222222"
                     android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Weekly Speed"
+                    android:textColor="#333333"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spEditSpeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="20dp"
+                    android:backgroundTint="#648F0B"
+                    android:entries="@array/speed_options" />
 
                 <!-- Activity Information -->
                 <TextView

@@ -62,8 +62,13 @@ class MealPlanActivity : AppCompatActivity() {
 
         bindViews()
 
-        // Monday of the current week (ISO week: Monday..Sunday)
-        weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        // Optional "date" extra (yyyy-MM-dd), e.g. from History; defaults to today.
+        intent.getStringExtra("date")
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.let { selectedDate = it }
+
+        // Monday of the selected date's week (ISO week: Monday..Sunday)
+        weekStart = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
         dayButtons.forEachIndexed { index, button ->
             button.setOnClickListener {

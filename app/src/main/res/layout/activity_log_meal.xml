@@ -34,6 +34,15 @@
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/tvLogDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Logging for today"
+                android:textColor="#718C43"
+                android:textSize="13sp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
@@ -135,103 +144,11 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvFoods"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="#DDF2D5"
-                android:orientation="horizontal"
-                android:padding="15dp">
-
-                <ImageView
-                    android:layout_width="65dp"
-                    android:layout_height="65dp"
-                    android:contentDescription="Food Image"
-                    android:src="@android:drawable/ic_menu_gallery" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvFoodOne"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Chicken Salad"
-                        android:textColor="#222222"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvFoodCaloriesOne"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="250 kcal"
-                        android:textColor="#666666"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btnAddFoodOne"
-                        android:layout_width="85dp"
-                        android:layout_height="35dp"
-                        android:backgroundTint="#4F7942"
-                        android:text="Add"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="#DDF2D5"
-                android:orientation="horizontal"
-                android:padding="15dp">
-
-                <ImageView
-                    android:layout_width="65dp"
-                    android:layout_height="65dp"
-                    android:contentDescription="Food Image"
-                    android:src="@android:drawable/ic_menu_gallery" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Vegetable Bowl"
-                        android:textColor="#222222"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="180 kcal"
-                        android:textColor="#666666"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btnAddFoodTwo"
-                        android:layout_width="85dp"
-                        android:layout_height="35dp"
-                        android:backgroundTint="#4F7942"
-                        android:text="Add"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-            </LinearLayout>
+                android:nestedScrollingEnabled="false" />
 
             <TextView
                 android:layout_width="match_parent"

@@ -46,6 +46,8 @@ class MealPlanActivity : AppCompatActivity() {
     private lateinit var tvLunchCalories: TextView
     private lateinit var tvDinnerMeal: TextView
     private lateinit var tvDinnerCalories: TextView
+    private lateinit var tvSnacksMeal: TextView
+    private lateinit var tvSnacksCalories: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,6 +76,7 @@ class MealPlanActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddBreakfast).setOnClickListener { openLogMeal("Breakfast") }
         findViewById<Button>(R.id.btnAddLunch).setOnClickListener { openLogMeal("Lunch") }
         findViewById<Button>(R.id.btnAddDinner).setOnClickListener { openLogMeal("Dinner") }
+        findViewById<Button>(R.id.btnAddSnacks).setOnClickListener { openLogMeal("Snacks") }
 
         findViewById<LinearLayout>(R.id.btnMealPlan).setOnClickListener {
             // Already on Meal Plan
@@ -110,6 +113,8 @@ class MealPlanActivity : AppCompatActivity() {
         tvLunchCalories = findViewById(R.id.tvLunchCalories)
         tvDinnerMeal = findViewById(R.id.tvDinnerMeal)
         tvDinnerCalories = findViewById(R.id.tvDinnerCalories)
+        tvSnacksMeal = findViewById(R.id.tvSnacksMeal)
+        tvSnacksCalories = findViewById(R.id.tvSnacksCalories)
 
         dayButtons = listOf(
             findViewById(R.id.btnMonday),
@@ -200,6 +205,7 @@ class MealPlanActivity : AppCompatActivity() {
         slot("Breakfast", tvBreakfastMeal, tvBreakfastCalories)
         slot("Lunch", tvLunchMeal, tvLunchCalories)
         slot("Dinner", tvDinnerMeal, tvDinnerCalories)
+        slot("Snacks", tvSnacksMeal, tvSnacksCalories)
 
         // Consumed counts every meal of the day, including Snacks
         val consumed = meals.sumOf { it.kcal }

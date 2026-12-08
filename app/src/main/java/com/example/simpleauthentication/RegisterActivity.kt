@@ -1,3 +1,4 @@
+
 package com.example.simpleauthentication
 
 import android.content.Intent
@@ -10,12 +11,21 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class RegisterActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_register)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         val auth = FirebaseAuth.getInstance()
         val db = FirebaseFirestore.getInstance()
@@ -53,6 +63,8 @@ class RegisterActivity : AppCompatActivity() {
                 Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
 
             } else {
+                btnRegister.isEnabled = false
+
                 auth.createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener { task ->
 
@@ -89,16 +101,25 @@ class RegisterActivity : AppCompatActivity() {
                                         finish()
                                     }
                                     .addOnFailureListener { e ->
-
-                                        Toast.makeText(
-                                            this,
-                                            "Error saving data: ${e.message}",
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                        // Roll back so no auth account is left without a profile document.
+                                        user.delete().addOnCompleteListener {
+                                            auth.signOut()
+                                            btnRegister.isEnabled = true
+                                            Toast.makeText(
+                                                this,
+                                                "Error saving data: ${e.message}",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
                                     }
+
+                            } else {
+                                btnRegister.isEnabled = true
                             }
 
                         } else {
+                            btnRegister.isEnabled = true
+
                             Toast.makeText(
                                 this,
                                 task.exception?.localizedMessage ?: "Registration failed",

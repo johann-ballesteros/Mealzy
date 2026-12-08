@@ -21,7 +21,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Back"
             android:src="@android:drawable/ic_media_previous"
-            android:tint="#648F0B" />
+            app:tint="#648F0B" />
 
         <TextView
             android:layout_width="match_parent"

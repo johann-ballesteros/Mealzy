@@ -1,14 +1,12 @@
 package com.example.simpleauthentication
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -16,24 +14,21 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.progressindicator.LinearProgressIndicator
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -43,12 +38,19 @@ class LogMealActivity : AppCompatActivity() {
 
     private enum class QuantityMode { SERVINGS, GRAMS }
 
+    private class TypeTile(
+        val circle: TextView,
+        val label: TextView,
+        val tintRes: Int,
+        val accentRes: Int
+    )
+
     private val mealTypes = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
 
     private lateinit var selectedType: String
     private lateinit var selectedDate: String // yyyy-MM-dd
 
-    private lateinit var categoryButtons: Map<String, Button>
+    private lateinit var typeTiles: Map<String, TypeTile>
     private lateinit var foodAdapter: FoodAdapter
     private lateinit var mealAdapter: MealAdapter
 
@@ -56,18 +58,11 @@ class LogMealActivity : AppCompatActivity() {
     private lateinit var etSearchFood: EditText
     private lateinit var suggestionAdapter: SuggestionAdapter
     private lateinit var rvSuggestions: RecyclerView
+    private lateinit var tvRecentEmpty: TextView
     private val handler = Handler(Looper.getMainLooper())
     private var suggestRunnable: Runnable? = null
     private var suggestToken = 0
 
-    // Full online search (button / keyboard search key)
-    private lateinit var onlineAdapter: FoodAdapter
-    private lateinit var btnSearchOnline: Button
-    private lateinit var pbOnlineSearch: LinearProgressIndicator
-    private lateinit var tvOnlineStatus: TextView
-    private lateinit var rvOnlineFoods: RecyclerView
-    private var searchToken = 0
-    private var noInternetDialog: AlertDialog? = null
     private var quantitySheet: BottomSheetDialog? = null
 
     // Blocks a second save while one is still in flight.
@@ -78,11 +73,22 @@ class LogMealActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_log_meal)
 
+        // The green header runs under the status bar, so the top inset goes on the header
+        // instead of the root. White status bar icons stay readable on the green.
+        val header = findViewById<View>(R.id.flLogHeader)
+        val headerTop = header.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
+            header.setPadding(
+                header.paddingLeft,
+                headerTop + systemBars.top,
+                header.paddingRight,
+                header.paddingBottom
+            )
             insets
         }
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         selectedType = intent.getStringExtra("mealType")
             ?.takeIf { it in mealTypes } ?: "Breakfast"
@@ -95,11 +101,11 @@ class LogMealActivity : AppCompatActivity() {
                 .format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
 
         etSearchFood = findViewById(R.id.etSearchFood)
+        tvRecentEmpty = findViewById(R.id.tvRecentEmpty)
 
         setupCategories()
         setupFoodList()
         setupSuggestions()
-        setupOnlineSearch()
         setupRecentMeals()
         setupCustomFood()
         BottomNav.setup(this, BottomNav.Tab.LOG_MEAL)
@@ -110,22 +116,38 @@ class LogMealActivity : AppCompatActivity() {
     override fun onDestroy() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         quantitySheet?.dismiss()
-        noInternetDialog?.dismiss()
         super.onDestroy()
     }
 
-    // ---------- Categories ----------
+    // ---------- Meal types ----------
 
     private fun setupCategories() {
-        categoryButtons = mapOf(
-            "Breakfast" to findViewById(R.id.btnBreakfast),
-            "Lunch" to findViewById(R.id.btnLunch),
-            "Dinner" to findViewById(R.id.btnDinner),
-            "Snacks" to findViewById(R.id.btnSnacks)
+        typeTiles = mapOf(
+            "Breakfast" to TypeTile(
+                findViewById(R.id.circleBreakfast), findViewById(R.id.labelBreakfast),
+                R.color.mealzy_amber_tint, R.color.mealzy_amber
+            ),
+            "Lunch" to TypeTile(
+                findViewById(R.id.circleLunch), findViewById(R.id.labelLunch),
+                R.color.mealzy_mint, R.color.mealzy_green
+            ),
+            "Dinner" to TypeTile(
+                findViewById(R.id.circleDinner), findViewById(R.id.labelDinner),
+                R.color.mealzy_teal_tint, R.color.mealzy_teal
+            ),
+            "Snacks" to TypeTile(
+                findViewById(R.id.circleSnacks), findViewById(R.id.labelSnacks),
+                R.color.mealzy_coral_tint, R.color.mealzy_coral
+            )
         )
 
-        categoryButtons.forEach { (type, button) ->
-            button.setOnClickListener {
+        mapOf(
+            "Breakfast" to R.id.btnBreakfast,
+            "Lunch" to R.id.btnLunch,
+            "Dinner" to R.id.btnDinner,
+            "Snacks" to R.id.btnSnacks
+        ).forEach { (type, id) ->
+            findViewById<View>(id).setOnClickListener {
                 selectedType = type
                 highlightCategory()
             }
@@ -133,15 +155,18 @@ class LogMealActivity : AppCompatActivity() {
         highlightCategory()
     }
 
+    /** Selected type gets its saturated accent colour, bold label and a slightly bigger circle. */
     private fun highlightCategory() {
-        categoryButtons.forEach { (type, button) ->
-            if (type == selectedType) {
-                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4F7942"))
-                button.setTextColor(Color.parseColor("#FFFFFF"))
-            } else {
-                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#D8F0CE"))
-                button.setTextColor(Color.parseColor("#315B2B"))
-            }
+        typeTiles.forEach { (type, tile) ->
+            val selected = type == selectedType
+            val fill = ContextCompat.getColor(this, if (selected) tile.accentRes else tile.tintRes)
+            tile.circle.backgroundTintList = ColorStateList.valueOf(fill)
+            tile.circle.scaleX = if (selected) 1.1f else 1f
+            tile.circle.scaleY = if (selected) 1.1f else 1f
+            tile.label.setTextColor(
+                ContextCompat.getColor(this, if (selected) R.color.mealzy_text else R.color.mealzy_muted)
+            )
+            tile.label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
     }
 
@@ -171,6 +196,15 @@ class LogMealActivity : AppCompatActivity() {
         rvSuggestions = findViewById(R.id.rvSuggestions)
         rvSuggestions.layoutManager = LinearLayoutManager(this)
         rvSuggestions.adapter = suggestionAdapter
+
+        etSearchFood.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
 
         etSearchFood.doAfterTextChanged { text ->
             val query = text?.toString().orEmpty().trim()
@@ -221,127 +255,9 @@ class LogMealActivity : AppCompatActivity() {
         rvSuggestions.visibility = View.GONE
     }
 
-    // ---------- Full online search (USDA) ----------
-
-    private fun setupOnlineSearch() {
-        // Online foods are per 100 g, so they are measured in grams.
-        onlineAdapter = FoodAdapter { food -> showQuantitySheet(food, QuantityMode.GRAMS) }
-
-        rvOnlineFoods = findViewById(R.id.rvOnlineFoods)
-        rvOnlineFoods.layoutManager = LinearLayoutManager(this)
-        rvOnlineFoods.adapter = onlineAdapter
-
-        tvOnlineStatus = findViewById(R.id.tvOnlineStatus)
-        pbOnlineSearch = findViewById(R.id.pbOnlineSearch)
-        btnSearchOnline = findViewById(R.id.btnSearchOnline)
-
-        btnSearchOnline.setOnClickListener { searchOnline() }
-
-        etSearchFood.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                searchOnline()
-                true
-            } else {
-                false
-            }
-        }
-    }
-
-    private fun searchOnline() {
-        if (!btnSearchOnline.isEnabled) return // a search is already running
-
-        val query = etSearchFood.text.toString().trim()
-        if (query.length < 2) {
-            Toast.makeText(this, "Type at least 2 characters to search online", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (!NetworkUtils.isOnline(this)) {
-            showNoInternetDialog("Turn on Wi-Fi or mobile data to search online foods.")
-            return
-        }
-
-        hideSuggestions()
-        hideKeyboard()
-        val token = ++searchToken
-        setSearching(true)
-        rvOnlineFoods.visibility = View.GONE
-        showOnlineStatus("Searching USDA database for \"$query\"...")
-
-        FoodApiRepository.search(
-            query = query,
-            onResult = { items ->
-                if (isCurrentSearch(token)) {
-                    setSearching(false)
-                    if (items.isEmpty()) {
-                        showOnlineStatus("No online results for \"$query\". Try another word.")
-                    } else {
-                        onlineAdapter.submit(items)
-                        rvOnlineFoods.visibility = View.VISIBLE
-                        showOnlineStatus("Online results for \"$query\" (calories per 100 g)")
-                    }
-                }
-            },
-            onError = { e ->
-                if (isCurrentSearch(token)) {
-                    setSearching(false)
-                    if (e is UnknownHostException || e is ConnectException || e is SocketTimeoutException) {
-                        showOnlineStatus("Couldn't reach the food database.")
-                        showNoInternetDialog(
-                            "We couldn't reach the food database. " +
-                                    "Check that Wi-Fi or mobile data is on, then try again."
-                        )
-                    } else {
-                        showOnlineStatus("Online search failed: ${e.message ?: "unknown error"}")
-                    }
-                }
-            }
-        )
-    }
-
-    private fun setSearching(searching: Boolean) {
-        btnSearchOnline.isEnabled = !searching
-        btnSearchOnline.text = if (searching) "Searching..." else "Search online (USDA)"
-        pbOnlineSearch.visibility = if (searching) View.VISIBLE else View.GONE
-    }
-
-    private fun isCurrentSearch(token: Int): Boolean =
-        !isFinishing && !isDestroyed && token == searchToken
-
-    private fun showOnlineStatus(message: String) {
-        tvOnlineStatus.text = message
-        tvOnlineStatus.visibility = View.VISIBLE
-    }
-
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(etSearchFood.windowToken, 0)
-    }
-
-    // ---------- No internet dialog ----------
-
-    private fun showNoInternetDialog(message: String) {
-        if (isFinishing || isDestroyed) return
-        if (noInternetDialog?.isShowing == true) return
-
-        noInternetDialog = AlertDialog.Builder(this)
-            .setTitle("No internet connection")
-            .setMessage("$message\n\nYour Popular Foods list still works without internet.")
-            .setPositiveButton("Open settings") { _, _ -> openConnectivitySettings() }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun openConnectivitySettings() {
-        try {
-            startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
-        } catch (e: ActivityNotFoundException) {
-            try {
-                startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
-            } catch (e2: ActivityNotFoundException) {
-                Toast.makeText(this, "Please turn on Wi-Fi or mobile data", Toast.LENGTH_LONG).show()
-            }
-        }
     }
 
     // ---------- Quantity bottom sheet (grams / servings with live kcal) ----------
@@ -479,7 +395,7 @@ class LogMealActivity : AppCompatActivity() {
     private fun formatQty(value: Double): String =
         String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
 
-    // ---------- Logged on this day (latest 5, newest on top) ----------
+    // ---------- Logged on this day (recent 5, newest on top) ----------
 
     private fun setupRecentMeals() {
         mealAdapter = MealAdapter { meal -> deleteMeal(meal) }
@@ -494,7 +410,11 @@ class LogMealActivity : AppCompatActivity() {
             date = selectedDate,
             // Repository returns oldest first; reverse so the newest (including a
             // food you just logged again) is on top, then keep the latest 5.
-            onResult = { meals -> mealAdapter.submit(meals.reversed().take(5)) },
+            onResult = { meals ->
+                val recent = meals.reversed().take(5)
+                mealAdapter.submit(recent)
+                tvRecentEmpty.visibility = if (recent.isEmpty()) View.VISIBLE else View.GONE
+            },
             onError = { e ->
                 Toast.makeText(this, "Unable to load meals: ${e.message}", Toast.LENGTH_LONG).show()
             }
@@ -536,10 +456,10 @@ class LogMealActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- Custom food ----------
+    // ---------- Custom meal ----------
 
     private fun setupCustomFood() {
-        findViewById<ImageButton>(R.id.btnAddFood).setOnClickListener {
+        findViewById<Button>(R.id.btnAddFood).setOnClickListener {
             showCustomFoodDialog()
         }
     }
@@ -563,7 +483,7 @@ class LogMealActivity : AppCompatActivity() {
         layout.addView(etKcal)
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Add custom food")
+            .setTitle("Add custom meal")
             .setView(layout)
             .setPositiveButton("Add", null) // overridden below so invalid input keeps it open
             .setNegativeButton("Cancel", null)

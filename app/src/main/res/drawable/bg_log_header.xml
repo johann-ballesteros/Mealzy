@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="@color/mealzy_hero_end"
+                android:startColor="@color/mealzy_hero_start" />
+        </shape>
+    </item>
+    <!-- Soft circle, top right -->
+    <item
+        android:width="220dp"
+        android:height="220dp"
+        android:gravity="top|end"
+        android:right="-70dp"
+        android:top="-70dp">
+        <shape android:shape="oval">
+            <solid android:color="#14FFFFFF" />
+        </shape>
+    </item>
+    <!-- Soft circle, bottom left -->
+    <item
+        android:bottom="10dp"
+        android:gravity="bottom|start"
+        android:height="160dp"
+        android:left="-60dp"
+        android:width="160dp">
+        <shape android:shape="oval">
+            <solid android:color="#10FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

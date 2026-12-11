@@ -117,6 +117,7 @@ object MealRepository {
     ) = queryByDate(uid, date, onResult, onError)
 
     // Sorting happens client-side so no composite Firestore index is needed.
+    // Seconds then nanoseconds, so meals logged in the same second keep a stable order.
     private fun queryByDate(
         uid: String,
         date: String,
@@ -130,7 +131,9 @@ object MealRepository {
                 onResult(
                     snapshot.documents
                         .map { it.toMeal() }
-                        .sortedBy { it.createdAt.seconds }
+                        .sortedWith(
+                            compareBy<Meal>({ it.createdAt.seconds }, { it.createdAt.nanoseconds })
+                        )
                 )
             }
             .addOnFailureListener { onError(it) }

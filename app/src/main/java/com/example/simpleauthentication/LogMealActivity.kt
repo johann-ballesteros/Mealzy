@@ -1,10 +1,11 @@
 package com.example.simpleauthentication
 
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -33,6 +34,14 @@ class LogMealActivity : AppCompatActivity() {
     private lateinit var foodAdapter: FoodAdapter
     private lateinit var mealAdapter: MealAdapter
 
+    // Online search
+    private lateinit var onlineAdapter: FoodAdapter
+    private lateinit var etSearchFood: EditText
+    private lateinit var btnSearchOnline: Button
+    private lateinit var tvOnlineStatus: TextView
+    private lateinit var rvOnlineFoods: RecyclerView
+    private var searchToken = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -55,8 +64,11 @@ class LogMealActivity : AppCompatActivity() {
             "Logging for " + LocalDate.parse(selectedDate)
                 .format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
 
+        etSearchFood = findViewById(R.id.etSearchFood)
+
         setupCategories()
         setupFoodList()
+        setupOnlineSearch()
         setupRecentMeals()
         setupCustomFood()
         setupBottomNav()
@@ -105,9 +117,77 @@ class LogMealActivity : AppCompatActivity() {
         rvFoods.adapter = foodAdapter
         foodAdapter.submit(FoodRepository.search(""))
 
-        findViewById<EditText>(R.id.etSearchFood).doAfterTextChanged { text ->
+        etSearchFood.doAfterTextChanged { text ->
             foodAdapter.submit(FoodRepository.search(text?.toString().orEmpty()))
         }
+    }
+
+    // ---------- Online search (USDA) ----------
+
+    private fun setupOnlineSearch() {
+        onlineAdapter = FoodAdapter { food -> logMeal(food.name, food.kcal) }
+
+        rvOnlineFoods = findViewById(R.id.rvOnlineFoods)
+        rvOnlineFoods.layoutManager = LinearLayoutManager(this)
+        rvOnlineFoods.adapter = onlineAdapter
+
+        tvOnlineStatus = findViewById(R.id.tvOnlineStatus)
+        btnSearchOnline = findViewById(R.id.btnSearchOnline)
+
+        btnSearchOnline.setOnClickListener { searchOnline() }
+
+        // Keyboard "search" key does the same thing as the button.
+        etSearchFood.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchOnline()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun searchOnline() {
+        val query = etSearchFood.text.toString().trim()
+        if (query.length < 2) {
+            Toast.makeText(this, "Type at least 2 characters to search online", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val token = ++searchToken
+        btnSearchOnline.isEnabled = false
+        rvOnlineFoods.visibility = View.GONE
+        showOnlineStatus("Searching USDA database...")
+
+        FoodApiRepository.search(
+            query = query,
+            onResult = { items ->
+                if (isCurrentSearch(token)) {
+                    btnSearchOnline.isEnabled = true
+                    if (items.isEmpty()) {
+                        showOnlineStatus("No online results for \"$query\". Try another word.")
+                    } else {
+                        onlineAdapter.submit(items)
+                        rvOnlineFoods.visibility = View.VISIBLE
+                        showOnlineStatus("Online results for \"$query\" (calories per 100 g)")
+                    }
+                }
+            },
+            onError = { e ->
+                if (isCurrentSearch(token)) {
+                    btnSearchOnline.isEnabled = true
+                    showOnlineStatus("Online search failed: ${e.message ?: "unknown error"}")
+                }
+            }
+        )
+    }
+
+    private fun isCurrentSearch(token: Int): Boolean =
+        !isFinishing && !isDestroyed && token == searchToken
+
+    private fun showOnlineStatus(message: String) {
+        tvOnlineStatus.text = message
+        tvOnlineStatus.visibility = View.VISIBLE
     }
 
     // ---------- Recent meals ----------

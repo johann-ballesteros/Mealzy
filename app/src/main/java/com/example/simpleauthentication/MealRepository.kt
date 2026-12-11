@@ -58,6 +58,25 @@ object MealRepository {
             .addOnFailureListener { onDone(Result.failure(it)) }
     }
 
+    /** Updates only name and kcal of an existing meal; date, type and createdAt are untouched. */
+    fun updateMeal(id: String, name: String, kcal: Int, onDone: (Result<Unit>) -> Unit) {
+        val uid = currentUid()
+        if (uid == null) {
+            onDone(Result.failure(IllegalStateException("Not logged in")))
+            return
+        }
+
+        val updates = hashMapOf<String, Any>(
+            "name" to name,
+            "kcal" to kcal
+        )
+
+        mealsCollection(uid).document(id)
+            .update(updates)
+            .addOnSuccessListener { onDone(Result.success(Unit)) }
+            .addOnFailureListener { onDone(Result.failure(it)) }
+    }
+
     fun deleteMeal(id: String, onDone: (Result<Unit>) -> Unit) {
         val uid = currentUid()
         if (uid == null) {

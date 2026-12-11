@@ -25,16 +25,32 @@
                     </FrameLayout>
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="20dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:letterSpacing="0.1" android:text="REMAINING" android:textColor="@color/mealzy_lime" android:textSize="11sp" android:textStyle="bold"/>
-                        <TextView android:id="@+id/txtRemainingCalories" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2,000" android:textColor="@color/white" android:textSize="34sp" android:textStyle="bold"/>
+                        <TextView android:id="@+id/txtRemainingCalories" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/white" android:textSize="34sp" android:textStyle="bold"/>
                         <TextView android:id="@+id/tvRemainingLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="kcal left" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
                         <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:background="#33FFFFFF"/>
                         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Daily goal" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
-                            <TextView android:id="@+id/txtCalorieGoal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2,000 kcal" android:textColor="@color/white" android:textSize="13sp" android:textStyle="bold"/>
+                            <TextView android:id="@+id/txtCalorieGoal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="— kcal" android:textColor="@color/white" android:textSize="13sp" android:textStyle="bold"/>
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
                 <TextView android:id="@+id/tvStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_pill_light" android:paddingStart="12dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="6dp" android:text="Nothing logged yet" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold"/>
+            </LinearLayout>
+            <!--  Your daily calories: maintenance + pace selector  -->
+            <LinearLayout android:id="@+id/cardPlan" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_card" android:orientation="vertical" android:padding="18dp" android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:letterSpacing="0.1" android:text="YOUR DAILY CALORIES" android:textColor="@color/mealzy_green_bright" android:textSize="11sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/tvMaintenance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="— kcal" android:textColor="@color/mealzy_text" android:textSize="26sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Maintenance: what you burn per day at your activity level" android:textColor="@color/mealzy_muted" android:textSize="12sp"/>
+                <TextView android:id="@+id/tvPlanDirection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Goal" android:textColor="@color/mealzy_text" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/tvPaceLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Pick your pace (kg per week). Your target updates instantly." android:textColor="@color/mealzy_muted" android:textSize="12sp"/>
+                <LinearLayout android:id="@+id/llPaceRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                    <TextView android:id="@+id/chipPace1" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:background="@drawable/bg_chip" android:clickable="true" android:focusable="true" android:gravity="center" android:text="0.25" android:textColor="@color/mealzy_green" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/chipPace2" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:background="@drawable/bg_chip" android:clickable="true" android:focusable="true" android:gravity="center" android:text="0.5" android:textColor="@color/mealzy_green" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/chipPace3" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:background="@drawable/bg_chip" android:clickable="true" android:focusable="true" android:gravity="center" android:text="0.75" android:textColor="@color/mealzy_green" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/chipPace4" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@drawable/bg_chip" android:clickable="true" android:focusable="true" android:gravity="center" android:text="1" android:textColor="@color/mealzy_green" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <TextView android:id="@+id/tvPaceInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="" android:textColor="@color/mealzy_muted" android:textSize="12sp"/>
+                <TextView android:id="@+id/tvPaceNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@color/mealzy_amber_tint" android:padding="10dp" android:text="That pace is below the safe minimum, so your target was raised to the minimum. Reaching your goal will take a bit longer." android:textColor="#7A5B00" android:textSize="12sp" android:visibility="gone"/>
             </LinearLayout>
             <!--  Section header  -->
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="12dp" android:gravity="center_vertical" android:orientation="horizontal">
@@ -81,6 +97,13 @@
                 </LinearLayout>
                 <Button android:id="@+id/btnAddSnacks" android:layout_width="wrap_content" android:layout_height="40dp" android:backgroundTint="@color/mealzy_coral" android:insetTop="0dp" android:insetBottom="0dp" android:text="+ Add" android:textColor="@color/white" android:textSize="12sp" app:cornerRadius="20dp"/>
             </LinearLayout>
+            <!--  Logged meals: edit quantity / delete  -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Logged meals" android:textColor="@color/mealzy_text" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit or delete" android:textColor="@color/mealzy_muted" android:textSize="12sp"/>
+            </LinearLayout>
+            <TextView android:id="@+id/tvNoMeals" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="Nothing to edit yet. Add a meal above." android:textColor="@color/mealzy_muted_light" android:textSize="13sp"/>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvDayMeals" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
         </LinearLayout>
     </ScrollView>
     <include layout="@layout/layout_bottom_nav"/>

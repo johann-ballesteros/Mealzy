@@ -34,16 +34,7 @@
                     android:layout_height="95dp"
                     android:contentDescription="Mealzy Salad Logo"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/salad" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Mealzy"
-                    android:textColor="#26351F"
-                    android:textSize="25sp"
-                    android:textStyle="bold" />
+                    android:src="@drawable/mealzy_logo_wordmark_vertical" />
 
                 <TextView
                     android:id="@+id/tvInfoVersion"

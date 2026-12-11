@@ -30,9 +30,9 @@
                 android:padding="26dp">
 
                 <ImageView
-                    android:layout_width="105dp"
-                    android:layout_height="105dp"
-                    android:src="@drawable/salad"
+                    android:layout_width="200dp"
+                    android:layout_height="90dp"
+                    android:src="@drawable/mealzy_logo_wordmark_horizontal"
                     android:scaleType="fitCenter"
                     android:contentDescription="Mealzy Salad Logo"/>
 

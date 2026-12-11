@@ -3,7 +3,7 @@ package com.example.simpleauthentication
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
-import android.widget.Button
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -16,12 +16,17 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import java.util.Locale
 
 class ProfileActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var tvProfileName: TextView
     private lateinit var tvProfileEmail: TextView
+    private lateinit var tvProfilePlan: TextView
+    private lateinit var tvStatGoal: TextView
+    private lateinit var tvStatWeight: TextView
+    private lateinit var tvStatTarget: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,33 +43,37 @@ class ProfileActivity : AppCompatActivity() {
 
         tvProfileName = findViewById(R.id.tvProfileName)
         tvProfileEmail = findViewById(R.id.tvProfileEmail)
+        tvProfilePlan = findViewById(R.id.tvProfilePlan)
+        tvStatGoal = findViewById(R.id.tvStatGoal)
+        tvStatWeight = findViewById(R.id.tvStatWeight)
+        tvStatTarget = findViewById(R.id.tvStatTarget)
 
         // Bottom navigation
         BottomNav.setup(this, BottomNav.Tab.PROFILE)
 
         // Account settings
-        findViewById<Button>(R.id.btnEditProfile).setOnClickListener {
+        findViewById<View>(R.id.btnEditProfile).setOnClickListener {
             startActivity(Intent(this, EditProfileActivity::class.java))
         }
 
-        findViewById<Button>(R.id.btnChangePassword).setOnClickListener {
+        findViewById<View>(R.id.btnChangePassword).setOnClickListener {
             showChangePasswordDialog()
         }
 
-        findViewById<Button>(R.id.btnHistory).setOnClickListener {
+        findViewById<View>(R.id.btnHistory).setOnClickListener {
             startActivity(Intent(this, HistoryActivity::class.java))
         }
 
-        findViewById<Button>(R.id.btnInformation).setOnClickListener {
+        findViewById<View>(R.id.btnInformation).setOnClickListener {
             startActivity(Intent(this, InformationActivity::class.java))
         }
 
         // Support
-        findViewById<Button>(R.id.btnCustomerService).setOnClickListener {
+        findViewById<View>(R.id.btnCustomerService).setOnClickListener {
             startActivity(Intent(this, CustomerServiceActivity::class.java))
         }
 
-        findViewById<Button>(R.id.btnLogout).setOnClickListener {
+        findViewById<View>(R.id.btnLogout).setOnClickListener {
             auth.signOut()
 
             val intent = Intent(this, MainActivity::class.java)
@@ -99,6 +108,31 @@ class ProfileActivity : AppCompatActivity() {
 
                 tvProfileName.text = fullName.ifEmpty { "User" }
                 tvProfileEmail.text = email.ifEmpty { user.email.orEmpty() }
+
+                val goal = (doc.get("dailyCalorieGoal") as? Number)?.toInt()
+                val weight = (doc.get("weight") as? Number)?.toDouble()
+                val goalWeight = (doc.get("goalWeight") as? Number)?.toDouble()
+                val speed = (doc.get("weeklySpeed") as? Number)?.toDouble()
+                val activity = doc.getString("activityLevel")
+
+                tvStatGoal.text = goal?.let { "%,d".format(it) } ?: "—"
+                tvStatWeight.text = weight?.let { formatKg(it) } ?: "—"
+                tvStatTarget.text = goalWeight?.let { formatKg(it) } ?: "—"
+
+                // e.g. "Moderately Active · lose 0.5 kg/week"
+                val parts = mutableListOf<String>()
+                if (!activity.isNullOrEmpty()) parts.add(activity)
+                if (weight != null && goalWeight != null && speed != null) {
+                    parts.add(
+                        when {
+                            goalWeight < weight -> "lose ${formatKg(speed)} kg/week"
+                            goalWeight > weight -> "gain ${formatKg(speed)} kg/week"
+                            else -> "maintain weight"
+                        }
+                    )
+                }
+                tvProfilePlan.text = parts.joinToString(" · ")
+                tvProfilePlan.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
             }
             .addOnFailureListener { e ->
                 Toast.makeText(
@@ -108,6 +142,10 @@ class ProfileActivity : AppCompatActivity() {
                 ).show()
             }
     }
+
+    private fun formatKg(v: Double): String =
+        if (v == v.toLong().toDouble()) v.toLong().toString()
+        else String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
 
     // ---------- Change password ----------
 

@@ -83,4 +83,5 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+    <include layout="@layout/layout_bottom_nav"/>
 </LinearLayout>

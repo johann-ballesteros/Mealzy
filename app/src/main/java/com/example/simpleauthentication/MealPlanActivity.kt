@@ -205,7 +205,12 @@ class MealPlanActivity : AppCompatActivity() {
             val items = meals.filter { it.mealType == type }
             nameView.text =
                 if (items.isEmpty()) "No meal selected"
-                else items.joinToString(", ") { it.name }
+                else items
+                    .groupBy { it.name } // keeps first-seen order
+                    .entries
+                    .joinToString(", ") { (name, group) ->
+                        if (group.size > 1) "$name ×${group.size}" else name
+                    }
             kcalView.text = "${fmt(items.sumOf { it.kcal })} kcal"
         }
 

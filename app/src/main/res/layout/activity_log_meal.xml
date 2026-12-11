@@ -196,11 +196,12 @@
                 android:nestedScrollingEnabled="false" />
 
             <TextView
+                android:id="@+id/tvRecentTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:layout_marginBottom="10dp"
-                android:text="Recent Meals"
+                android:text="Logged on this day"
                 android:textColor="#222222"
                 android:textSize="18sp"
                 android:textStyle="bold" />

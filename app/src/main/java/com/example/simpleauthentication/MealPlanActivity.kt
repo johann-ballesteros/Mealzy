@@ -21,6 +21,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class MealPlanActivity : AppCompatActivity() {
 
@@ -35,10 +37,12 @@ class MealPlanActivity : AppCompatActivity() {
     private lateinit var tvDayLabel: TextView
     private lateinit var txtCurrentDate: TextView
     private lateinit var txtCalorieGoal: TextView
-    private lateinit var txtTotalCalories: TextView
-    private lateinit var txtRemainingCalories: TextView
+    private lateinit var txtTotalCalories: TextView      // consumed (number only)
+    private lateinit var txtRemainingCalories: TextView  // remaining (number only)
+    private lateinit var tvRemainingLabel: TextView
+    private lateinit var tvStatus: TextView
+    private lateinit var tvMealCount: TextView
     private lateinit var progressCalories: ProgressBar
-    private lateinit var tvDailyMealTotalCalories: TextView
 
     private lateinit var tvBreakfastMeal: TextView
     private lateinit var tvBreakfastCalories: TextView
@@ -89,8 +93,10 @@ class MealPlanActivity : AppCompatActivity() {
         txtCalorieGoal = findViewById(R.id.txtCalorieGoal)
         txtTotalCalories = findViewById(R.id.txtTotalCalories)
         txtRemainingCalories = findViewById(R.id.txtRemainingCalories)
+        tvRemainingLabel = findViewById(R.id.tvRemainingLabel)
+        tvStatus = findViewById(R.id.tvStatus)
+        tvMealCount = findViewById(R.id.tvMealCount)
         progressCalories = findViewById(R.id.progressCalories)
-        tvDailyMealTotalCalories = findViewById(R.id.tvDailyMealTotalCalories)
 
         tvBreakfastMeal = findViewById(R.id.tvBreakfastMeal)
         tvBreakfastCalories = findViewById(R.id.tvBreakfastCalories)
@@ -171,7 +177,7 @@ class MealPlanActivity : AppCompatActivity() {
             .addOnSuccessListener { userDoc ->
                 val fullName = userDoc.getString("fullName")?.trim().orEmpty()
                 val firstName = fullName.split(" ").firstOrNull { it.isNotEmpty() } ?: "User"
-                tvGreeting.text = "Hi, $firstName!"
+                tvGreeting.text = "Hi, $firstName 👋"
 
                 val goal = (userDoc.get("dailyCalorieGoal") as? Number)?.toInt() ?: 2000
 
@@ -183,20 +189,12 @@ class MealPlanActivity : AppCompatActivity() {
                         if (requestedDate == selectedDate) render(goal, meals)
                     },
                     onError = { e ->
-                        Toast.makeText(
-                            this,
-                            "Unable to load meals: ${e.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        Toast.makeText(this, "Unable to load meals: ${e.message}", Toast.LENGTH_LONG).show()
                     }
                 )
             }
             .addOnFailureListener { e ->
-                Toast.makeText(
-                    this,
-                    "Unable to load profile: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(this, "Unable to load profile: ${e.message}", Toast.LENGTH_LONG).show()
             }
     }
 
@@ -219,20 +217,23 @@ class MealPlanActivity : AppCompatActivity() {
         slot("Dinner", tvDinnerMeal, tvDinnerCalories)
         slot("Snacks", tvSnacksMeal, tvSnacksCalories)
 
-        // Consumed counts every meal of the day, including Snacks
         val consumed = meals.sumOf { it.kcal }
         val remaining = goal - consumed
 
         txtCalorieGoal.text = "${fmt(goal)} kcal"
-        txtTotalCalories.text = "Consumed: ${fmt(consumed)} kcal"
-        txtRemainingCalories.text =
-            if (remaining >= 0) "Remaining: ${fmt(remaining)} kcal"
-            else "Over by ${fmt(-remaining)} kcal"
+        txtTotalCalories.text = fmt(consumed)
+        txtRemainingCalories.text = fmt(abs(remaining))
+        tvRemainingLabel.text = if (remaining >= 0) "kcal left" else "kcal over"
 
         progressCalories.max = goal.coerceAtLeast(1)
         progressCalories.progress = minOf(consumed, goal).coerceAtLeast(0)
 
-        tvDailyMealTotalCalories.text = "Total Calories: ${fmt(consumed)} kcal"
+        tvStatus.text = when {
+            meals.isEmpty() -> "Nothing logged yet"
+            remaining < 0 -> "You're over your goal by ${fmt(-remaining)} kcal"
+            else -> "${(consumed * 100f / goal.coerceAtLeast(1)).roundToInt()}% of your daily goal"
+        }
+        tvMealCount.text = if (meals.size == 1) "1 item logged" else "${meals.size} items logged"
     }
 
     private fun fmt(value: Int): String = numberFormat.format(value)

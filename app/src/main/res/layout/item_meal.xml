@@ -1,68 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:background="#F7FBEF"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="14dp">
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tvMealName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Meal name"
-            android:textColor="#222222"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvMealType"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Breakfast"
-            android:textColor="#4F7942"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvMealDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Jan 1, 2026"
-            android:textColor="#777777"
-            android:textSize="12sp" />
-
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:background="@drawable/bg_card" android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/tvMealName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Meal name" android:textColor="@color/mealzy_text" android:textSize="15sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/tvMealType" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Breakfast" android:textColor="@color/mealzy_green" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/tvMealDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Jan 1, 2026" android:textColor="@color/mealzy_muted_light" android:textSize="12sp"/>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvMealKcal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:text="0 kcal"
-        android:textColor="#222222"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <ImageButton
-        android:id="@+id/btnDeleteMeal"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_marginStart="4dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Delete meal"
-        android:src="@android:drawable/ic_menu_delete"
-        app:tint="#B3261E" />
-
+    <TextView android:id="@+id/tvMealKcal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="0 kcal" android:textColor="@color/mealzy_text" android:textSize="14sp" android:textStyle="bold"/>
+    <ImageButton android:id="@+id/btnDeleteMeal" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="4dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Delete meal" android:src="@android:drawable/ic_menu_delete" app:tint="@color/mealzy_danger"/>
 </LinearLayout>

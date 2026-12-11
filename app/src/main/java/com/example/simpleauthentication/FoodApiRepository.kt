@@ -8,10 +8,11 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Collections
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
-/** Online food search backed by USDA FoodData Central. Results reuse [FoodItem]. */
+/** Online food search backed by USDA FoodData Central. Results reuse [FoodItem] (kcal per 100 g). */
 object FoodApiRepository {
 
     private const val SEARCH_URL = "https://api.nal.usda.gov/fdc/v1/foods/search"
@@ -23,15 +24,29 @@ object FoodApiRepository {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    // Small in-memory cache so typing/backspacing doesn't burn API quota.
+    private val cache: MutableMap<String, List<FoodItem>> = Collections.synchronizedMap(
+        object : LinkedHashMap<String, List<FoodItem>>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<FoodItem>>?) =
+                size > 40
+        }
+    )
+
+    /** Calorie counter: [kcalPer100g] scaled to [grams], rounded to the nearest kcal. */
+    fun kcalForGrams(kcalPer100g: Int, grams: Double): Int =
+        (kcalPer100g * grams / 100.0).roundToInt()
+
     /** Runs the request off the main thread and delivers the result on the main thread. */
     fun search(
         query: String,
         onResult: (List<FoodItem>) -> Unit,
-        onError: (Exception) -> Unit
+        onError: (Exception) -> Unit,
+        pageSize: Int = PAGE_SIZE
     ) {
         executor.execute {
             try {
-                val items = fetch(query)
+                val key = "${query.trim().lowercase()}|$pageSize"
+                val items = cache[key] ?: fetch(query, pageSize).also { cache[key] = it }
                 mainHandler.post { onResult(items) }
             } catch (e: Exception) {
                 mainHandler.post { onError(e) }
@@ -39,12 +54,12 @@ object FoodApiRepository {
         }
     }
 
-    private fun fetch(query: String): List<FoodItem> {
+    private fun fetch(query: String, pageSize: Int): List<FoodItem> {
         val q = URLEncoder.encode(query, "UTF-8")
         val types = URLEncoder.encode("Foundation,SR Legacy,Survey (FNDDS)", "UTF-8")
         val url = URL(
             "$SEARCH_URL?api_key=${BuildConfig.USDA_API_KEY}" +
-                    "&query=$q&dataType=$types&pageSize=$PAGE_SIZE"
+                    "&query=$q&dataType=$types&pageSize=$pageSize"
         )
 
         val conn = url.openConnection() as HttpURLConnection

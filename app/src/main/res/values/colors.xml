@@ -2,4 +2,25 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!--  Mealzy core palette (existing greens, now named)  -->
+    <color name="mealzy_bg">#F7F9F3</color>
+    <color name="mealzy_text">#26351F</color>
+    <color name="mealzy_muted">#64734F</color>
+    <color name="mealzy_muted_light">#8A957F</color>
+    <color name="mealzy_green">#4F7942</color>
+    <color name="mealzy_green_bright">#648F0B</color>
+    <color name="mealzy_lime">#E3FFA0</color>
+    <color name="mealzy_mint">#D8F0CE</color>
+    <color name="mealzy_mint_soft">#EAF6E3</color>
+    <color name="mealzy_stroke">#E4EADB</color>
+    <color name="mealzy_hero_start">#3E6B35</color>
+    <color name="mealzy_hero_end">#5E8F2A</color>
+    <color name="mealzy_danger">#B3261E</color>
+    <!--  Secondary accents (warm + cool, matched to the green theme)  -->
+    <color name="mealzy_amber">#F2A33A</color>
+    <color name="mealzy_amber_tint">#FFF1DB</color>
+    <color name="mealzy_teal">#2F8F89</color>
+    <color name="mealzy_teal_tint">#DFF3F1</color>
+    <color name="mealzy_coral">#E2725B</color>
+    <color name="mealzy_coral_tint">#FDEAE5</color>
 </resources>

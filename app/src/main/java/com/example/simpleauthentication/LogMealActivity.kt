@@ -1,11 +1,16 @@
 package com.example.simpleauthentication
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.provider.Settings
 import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -19,6 +24,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -38,9 +47,11 @@ class LogMealActivity : AppCompatActivity() {
     private lateinit var onlineAdapter: FoodAdapter
     private lateinit var etSearchFood: EditText
     private lateinit var btnSearchOnline: Button
+    private lateinit var pbOnlineSearch: LinearProgressIndicator
     private lateinit var tvOnlineStatus: TextView
     private lateinit var rvOnlineFoods: RecyclerView
     private var searchToken = 0
+    private var noInternetDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,6 +85,11 @@ class LogMealActivity : AppCompatActivity() {
         setupBottomNav()
 
         refreshRecent()
+    }
+
+    override fun onDestroy() {
+        noInternetDialog?.dismiss()
+        super.onDestroy()
     }
 
     // ---------- Categories ----------
@@ -132,6 +148,7 @@ class LogMealActivity : AppCompatActivity() {
         rvOnlineFoods.adapter = onlineAdapter
 
         tvOnlineStatus = findViewById(R.id.tvOnlineStatus)
+        pbOnlineSearch = findViewById(R.id.pbOnlineSearch)
         btnSearchOnline = findViewById(R.id.btnSearchOnline)
 
         btnSearchOnline.setOnClickListener { searchOnline() }
@@ -148,22 +165,31 @@ class LogMealActivity : AppCompatActivity() {
     }
 
     private fun searchOnline() {
+        if (!btnSearchOnline.isEnabled) return // a search is already running
+
         val query = etSearchFood.text.toString().trim()
         if (query.length < 2) {
             Toast.makeText(this, "Type at least 2 characters to search online", Toast.LENGTH_SHORT).show()
             return
         }
 
+        // Fail fast instead of waiting for a network timeout.
+        if (!NetworkUtils.isOnline(this)) {
+            showNoInternetDialog("Turn on Wi-Fi or mobile data to search online foods.")
+            return
+        }
+
+        hideKeyboard()
         val token = ++searchToken
-        btnSearchOnline.isEnabled = false
+        setSearching(true)
         rvOnlineFoods.visibility = View.GONE
-        showOnlineStatus("Searching USDA database...")
+        showOnlineStatus("Searching USDA database for \"$query\"...")
 
         FoodApiRepository.search(
             query = query,
             onResult = { items ->
                 if (isCurrentSearch(token)) {
-                    btnSearchOnline.isEnabled = true
+                    setSearching(false)
                     if (items.isEmpty()) {
                         showOnlineStatus("No online results for \"$query\". Try another word.")
                     } else {
@@ -175,11 +201,25 @@ class LogMealActivity : AppCompatActivity() {
             },
             onError = { e ->
                 if (isCurrentSearch(token)) {
-                    btnSearchOnline.isEnabled = true
-                    showOnlineStatus("Online search failed: ${e.message ?: "unknown error"}")
+                    setSearching(false)
+                    if (e is UnknownHostException || e is ConnectException || e is SocketTimeoutException) {
+                        showOnlineStatus("Couldn't reach the food database.")
+                        showNoInternetDialog(
+                            "We couldn't reach the food database. " +
+                                    "Check that Wi-Fi or mobile data is on, then try again."
+                        )
+                    } else {
+                        showOnlineStatus("Online search failed: ${e.message ?: "unknown error"}")
+                    }
                 }
             }
         )
+    }
+
+    private fun setSearching(searching: Boolean) {
+        btnSearchOnline.isEnabled = !searching
+        btnSearchOnline.text = if (searching) "Searching..." else "Search online (USDA)"
+        pbOnlineSearch.visibility = if (searching) View.VISIBLE else View.GONE
     }
 
     private fun isCurrentSearch(token: Int): Boolean =
@@ -188,6 +228,38 @@ class LogMealActivity : AppCompatActivity() {
     private fun showOnlineStatus(message: String) {
         tvOnlineStatus.text = message
         tvOnlineStatus.visibility = View.VISIBLE
+    }
+
+    private fun hideKeyboard() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(etSearchFood.windowToken, 0)
+    }
+
+    // ---------- No internet dialog ----------
+
+    private fun showNoInternetDialog(message: String) {
+        if (isFinishing || isDestroyed) return
+        if (noInternetDialog?.isShowing == true) return
+
+        noInternetDialog = AlertDialog.Builder(this)
+            .setTitle("No internet connection")
+            .setMessage("$message\n\nYour Popular Foods list still works without internet.")
+            .setPositiveButton("Open settings") { _, _ -> openConnectivitySettings() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun openConnectivitySettings() {
+        try {
+            // Quick panel with the Wi-Fi and mobile data toggles.
+            startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
+        } catch (e: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+            } catch (e2: ActivityNotFoundException) {
+                Toast.makeText(this, "Please turn on Wi-Fi or mobile data", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     // ---------- Recent meals ----------

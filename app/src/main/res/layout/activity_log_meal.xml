@@ -87,6 +87,18 @@
                 android:textColor="#315B2B"
                 android:textSize="12sp" />
 
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pbOnlineSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="#4F7942"
+                app:trackColor="#D8F0CE"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="6dp" />
+
             <TextView
                 android:id="@+id/tvOnlineStatus"
                 android:layout_width="match_parent"

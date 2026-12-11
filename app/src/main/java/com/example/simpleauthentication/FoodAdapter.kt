@@ -19,6 +19,7 @@ class FoodAdapter(
     }
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
+        val icon: TextView = view.findViewById(R.id.tvFoodIcon)
         val name: TextView = view.findViewById(R.id.tvItemFoodName)
         val kcal: TextView = view.findViewById(R.id.tvItemFoodKcal)
         val add: Button = view.findViewById(R.id.btnItemAddFood)
@@ -32,6 +33,7 @@ class FoodAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
+        holder.icon.text = FoodIcons.emojiFor(item.name)
         holder.name.text = item.name
         holder.kcal.text = "${item.kcal} kcal"
         holder.add.setOnClickListener { onAdd(item) }

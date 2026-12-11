@@ -29,11 +29,11 @@
                 android:padding="28dp">
 
                 <ImageView
-                    android:layout_width="125dp"
-                    android:layout_height="125dp"
-                    android:src="@drawable/salad"
+                    android:layout_width="200dp"
+                    android:layout_height="120dp"
+                    android:src="@drawable/mealzy_logo_wordmark_horizontal"
                     android:scaleType="fitCenter"
-                    android:contentDescription="Mealzy Salad Logo"
+                    android:contentDescription="Mealzy Logo"
                     android:layout_marginBottom="12dp"/>
 
                 <TextView
@@ -110,16 +110,5 @@
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="EAT WELL. LIVE WELL."
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.15"
-            android:textColor="#849078"
-            android:layout_marginTop="25dp"/>
-
     </LinearLayout>
 </ScrollView>

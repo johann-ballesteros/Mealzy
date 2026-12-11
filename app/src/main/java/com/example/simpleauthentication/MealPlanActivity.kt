@@ -1,11 +1,10 @@
 package com.example.simpleauthentication
 
 import android.content.Intent
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
-import android.widget.LinearLayout
+import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -13,26 +12,27 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.NumberFormat
-import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 class MealPlanActivity : AppCompatActivity() {
 
     private val numberFormat = NumberFormat.getIntegerInstance(Locale.US)
-    private val dateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
+    private val fullDateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
+    private val shortDateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
+    private val shortDateYearFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
 
-    private lateinit var weekStart: LocalDate
     private var selectedDate: LocalDate = LocalDate.now()
 
-    private lateinit var dayButtons: List<Button>
-
     private lateinit var tvGreeting: TextView
+    private lateinit var tvDayLabel: TextView
     private lateinit var txtCurrentDate: TextView
     private lateinit var txtCalorieGoal: TextView
     private lateinit var txtTotalCalories: TextView
@@ -67,16 +67,7 @@ class MealPlanActivity : AppCompatActivity() {
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             ?.let { selectedDate = it }
 
-        // Monday of the selected date's week (ISO week: Monday..Sunday)
-        weekStart = selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-
-        dayButtons.forEachIndexed { index, button ->
-            button.setOnClickListener {
-                selectedDate = weekStart.plusDays(index.toLong())
-                highlightSelectedDay()
-                refresh()
-            }
-        }
+        setupDateNavigator()
 
         findViewById<Button>(R.id.btnAddBreakfast).setOnClickListener { openLogMeal("Breakfast") }
         findViewById<Button>(R.id.btnAddLunch).setOnClickListener { openLogMeal("Lunch") }
@@ -84,8 +75,6 @@ class MealPlanActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddSnacks).setOnClickListener { openLogMeal("Snacks") }
 
         BottomNav.setup(this, BottomNav.Tab.MEAL_PLAN)
-
-        highlightSelectedDay()
     }
 
     override fun onResume() {
@@ -95,6 +84,7 @@ class MealPlanActivity : AppCompatActivity() {
 
     private fun bindViews() {
         tvGreeting = findViewById(R.id.tvGreeting)
+        tvDayLabel = findViewById(R.id.tvDayLabel)
         txtCurrentDate = findViewById(R.id.txtCurrentDate)
         txtCalorieGoal = findViewById(R.id.txtCalorieGoal)
         txtTotalCalories = findViewById(R.id.txtTotalCalories)
@@ -110,30 +100,50 @@ class MealPlanActivity : AppCompatActivity() {
         tvDinnerCalories = findViewById(R.id.tvDinnerCalories)
         tvSnacksMeal = findViewById(R.id.tvSnacksMeal)
         tvSnacksCalories = findViewById(R.id.tvSnacksCalories)
-
-        dayButtons = listOf(
-            findViewById(R.id.btnMonday),
-            findViewById(R.id.btnTuesday),
-            findViewById(R.id.btnWednesday),
-            findViewById(R.id.btnThursday),
-            findViewById(R.id.btnFriday),
-            findViewById(R.id.btnSaturday),
-            findViewById(R.id.btnSunday)
-        )
     }
 
-    private fun highlightSelectedDay() {
-        val selectedIndex = selectedDate.dayOfWeek.value - 1 // Monday = 1
-        dayButtons.forEachIndexed { index, button ->
-            if (index == selectedIndex) {
-                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4F7942"))
-                button.setTextColor(Color.parseColor("#FFFFFF"))
-            } else {
-                button.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#D8F0CE"))
-                button.setTextColor(Color.parseColor("#315B2B"))
-            }
+    // ---------- Date navigator ----------
+
+    private fun setupDateNavigator() {
+        findViewById<ImageButton>(R.id.btnPrevDay).setOnClickListener {
+            selectedDate = selectedDate.minusDays(1)
+            refresh()
         }
+        findViewById<ImageButton>(R.id.btnNextDay).setOnClickListener {
+            selectedDate = selectedDate.plusDays(1)
+            refresh()
+        }
+        findViewById<View>(R.id.btnPickDate).setOnClickListener { showDatePicker() }
     }
+
+    private fun showDatePicker() {
+        // MaterialDatePicker works in UTC milliseconds.
+        val initial = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Select date")
+            .setSelection(initial)
+            .build()
+
+        picker.addOnPositiveButtonClickListener { millis ->
+            selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            refresh()
+        }
+        picker.show(supportFragmentManager, "mealDatePicker")
+    }
+
+    /** "Today", or "Thu, Dec 10" (with the year when it isn't the current year). */
+    private fun updateDateHeader() {
+        val today = LocalDate.now()
+        tvDayLabel.text = when {
+            selectedDate == today -> "Today"
+            selectedDate.year == today.year -> selectedDate.format(shortDateFormatter)
+            else -> selectedDate.format(shortDateYearFormatter)
+        }
+        txtCurrentDate.text = selectedDate.format(fullDateFormatter)
+    }
+
+    // ---------- Navigation to Log Meal ----------
 
     private fun openLogMeal(mealType: String) {
         val intent = Intent(this, LogMealActivity::class.java)
@@ -142,9 +152,11 @@ class MealPlanActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    // ---------- Data ----------
+
     private fun refresh() {
         val requestedDate = selectedDate
-        txtCurrentDate.text = requestedDate.format(dateFormatter)
+        updateDateHeader()
 
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {

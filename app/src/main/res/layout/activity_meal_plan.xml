@@ -82,3 +82,5 @@
                 <Button android:id="@+id/btnAddSnacks" android:layout_width="wrap_content" android:layout_height="40dp" android:backgroundTint="@color/mealzy_coral" android:insetTop="0dp" android:insetBottom="0dp" android:text="+ Add" android:textColor="@color/white" android:textSize="12sp" app:cornerRadius="20dp"/>
             </LinearLayout>
         </LinearLayout>
+    </ScrollView>
+</LinearLayout>

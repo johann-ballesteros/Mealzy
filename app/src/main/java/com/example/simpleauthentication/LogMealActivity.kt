@@ -1,13 +1,17 @@
 package com.example.simpleauthentication
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -29,6 +33,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -59,9 +67,15 @@ class LogMealActivity : AppCompatActivity() {
     private lateinit var suggestionAdapter: SuggestionAdapter
     private lateinit var rvSuggestions: RecyclerView
     private lateinit var tvRecentEmpty: TextView
+    private lateinit var pbOnlineSearch: LinearProgressIndicator
+    private lateinit var tvOnlineStatus: TextView
     private val handler = Handler(Looper.getMainLooper())
     private var suggestRunnable: Runnable? = null
     private var suggestToken = 0
+
+    // True while an Enter / search-key search is running (it owns the bar and status).
+    private var fullSearching = false
+    private var noInternetDialog: AlertDialog? = null
 
     private var quantitySheet: BottomSheetDialog? = null
 
@@ -102,6 +116,8 @@ class LogMealActivity : AppCompatActivity() {
 
         etSearchFood = findViewById(R.id.etSearchFood)
         tvRecentEmpty = findViewById(R.id.tvRecentEmpty)
+        pbOnlineSearch = findViewById(R.id.pbOnlineSearch)
+        tvOnlineStatus = findViewById(R.id.tvOnlineStatus)
 
         setupCategories()
         setupFoodList()
@@ -116,6 +132,7 @@ class LogMealActivity : AppCompatActivity() {
     override fun onDestroy() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         quantitySheet?.dismiss()
+        noInternetDialog?.dismiss()
         super.onDestroy()
     }
 
@@ -181,11 +198,12 @@ class LogMealActivity : AppCompatActivity() {
         foodAdapter.submit(FoodRepository.search(""))
     }
 
-    // ---------- Live suggestions (local now, USDA after a short pause) ----------
+    // ---------- Live suggestions (typing) and full search (Enter) ----------
 
     private fun setupSuggestions() {
         suggestionAdapter = SuggestionAdapter { s ->
             hideSuggestions()
+            hideStatus()
             hideKeyboard()
             showQuantitySheet(
                 s.food,
@@ -197,9 +215,17 @@ class LogMealActivity : AppCompatActivity() {
         rvSuggestions.layoutManager = LinearLayoutManager(this)
         rvSuggestions.adapter = suggestionAdapter
 
-        etSearchFood.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                hideKeyboard()
+        // Enter on the on-screen keyboard (search / done / go) or a hardware keyboard.
+        etSearchFood.setOnEditorActionListener { _, actionId, event ->
+            val isEnterKey = event != null &&
+                    event.keyCode == KeyEvent.KEYCODE_ENTER &&
+                    event.action == KeyEvent.ACTION_DOWN
+            val isImeAction = actionId == EditorInfo.IME_ACTION_SEARCH ||
+                    actionId == EditorInfo.IME_ACTION_DONE ||
+                    actionId == EditorInfo.IME_ACTION_GO
+
+            if (isImeAction || isEnterKey) {
+                searchOnline()
                 true
             } else {
                 false
@@ -212,36 +238,116 @@ class LogMealActivity : AppCompatActivity() {
             // Popular Foods list keeps filtering as you type.
             foodAdapter.submit(FoodRepository.search(query))
 
-            // Cancel any pending online lookup and invalidate in-flight ones.
+            // Typing cancels any pending lookup and any running full search.
             suggestRunnable?.let { handler.removeCallbacks(it) }
             val token = ++suggestToken
+            fullSearching = false
 
             if (query.length < 2) {
                 hideSuggestions()
+                hideStatus()
                 return@doAfterTextChanged
             }
 
             val local = FoodRepository.search(query).take(4).map { Suggestion(it, false) }
             showSuggestions(local)
 
-            // Online suggestions are best-effort: skip silently when offline or on error.
-            if (query.length >= 3 && NetworkUtils.isOnline(this)) {
-                val run = Runnable {
-                    FoodApiRepository.search(
-                        query = query,
-                        pageSize = 6,
-                        onResult = { items ->
-                            if (token == suggestToken && !isFinishing && !isDestroyed) {
-                                showSuggestions(local + items.take(5).map { Suggestion(it, true) })
-                            }
-                        },
-                        onError = { /* ignore: suggestions are optional */ }
+            // Offline: say so inline (no popup while typing).
+            if (!NetworkUtils.isOnline(this)) {
+                pbOnlineSearch.visibility = View.GONE
+                showStatus("You're offline. Showing local foods only.")
+                return@doAfterTextChanged
+            }
+
+            // Online: show activity right away, fetch after a short pause.
+            pbOnlineSearch.visibility = View.VISIBLE
+            showStatus("Searching online for \"$query\"…")
+
+            val run = Runnable {
+                FoodApiRepository.search(
+                    query = query,
+                    pageSize = 6,
+                    onResult = { items ->
+                        if (token == suggestToken && !isFinishing && !isDestroyed) {
+                            showSuggestions(local + items.take(5).map { Suggestion(it, true) })
+                            pbOnlineSearch.visibility = View.GONE
+                            showStatus(
+                                if (items.isEmpty()) "No online suggestions for \"$query\"."
+                                else "Online suggestions added. Press Enter for the full list."
+                            )
+                        }
+                    },
+                    onError = { e ->
+                        if (token == suggestToken && !isFinishing && !isDestroyed) {
+                            pbOnlineSearch.visibility = View.GONE
+                            showStatus("Online suggestions unavailable: ${e.message ?: "unknown error"}")
+                        }
+                    }
+                )
+            }
+            suggestRunnable = run
+            handler.postDelayed(run, 350)
+        }
+    }
+
+    /** Full USDA search (15 results) with loading bar and the no-internet dialog. */
+    private fun searchOnline() {
+        if (fullSearching) return // already running
+
+        val query = etSearchFood.text.toString().trim()
+        if (query.length < 2) {
+            Toast.makeText(this, "Type at least 2 characters to search online", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        hideSuggestions() // cancels pending typing lookups and bumps the token
+        hideKeyboard()
+
+        val local = FoodRepository.search(query).take(4).map { Suggestion(it, false) }
+        showSuggestions(local)
+
+        if (!NetworkUtils.isOnline(this)) {
+            pbOnlineSearch.visibility = View.GONE
+            showStatus("You're offline. Showing local foods only.")
+            showNoInternetDialog("Turn on Wi-Fi or mobile data to search online foods.")
+            return
+        }
+
+        val token = suggestToken
+        fullSearching = true
+        pbOnlineSearch.visibility = View.VISIBLE
+        showStatus("Searching USDA database for \"$query\"…")
+
+        FoodApiRepository.search(
+            query = query,
+            pageSize = 15,
+            onResult = { items ->
+                if (token == suggestToken && !isFinishing && !isDestroyed) {
+                    fullSearching = false
+                    pbOnlineSearch.visibility = View.GONE
+                    showSuggestions(local + items.map { Suggestion(it, true) })
+                    showStatus(
+                        if (items.isEmpty()) "No online results for \"$query\". Try another word."
+                        else "Online results for \"$query\" (calories per 100 g)"
                     )
                 }
-                suggestRunnable = run
-                handler.postDelayed(run, 400)
+            },
+            onError = { e ->
+                if (token == suggestToken && !isFinishing && !isDestroyed) {
+                    fullSearching = false
+                    pbOnlineSearch.visibility = View.GONE
+                    if (e is UnknownHostException || e is ConnectException || e is SocketTimeoutException) {
+                        showStatus("Couldn't reach the food database.")
+                        showNoInternetDialog(
+                            "We couldn't reach the food database. " +
+                                    "Check that Wi-Fi or mobile data is on, then try again."
+                        )
+                    } else {
+                        showStatus("Online search failed: ${e.message ?: "unknown error"}")
+                    }
+                }
             }
-        }
+        )
     }
 
     private fun showSuggestions(list: List<Suggestion>) {
@@ -252,12 +358,49 @@ class LogMealActivity : AppCompatActivity() {
     private fun hideSuggestions() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         suggestToken++
+        fullSearching = false
         rvSuggestions.visibility = View.GONE
+    }
+
+    private fun showStatus(message: String) {
+        tvOnlineStatus.text = message
+        tvOnlineStatus.visibility = View.VISIBLE
+    }
+
+    private fun hideStatus() {
+        pbOnlineSearch.visibility = View.GONE
+        tvOnlineStatus.visibility = View.GONE
     }
 
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(etSearchFood.windowToken, 0)
+    }
+
+    // ---------- No internet dialog ----------
+
+    private fun showNoInternetDialog(message: String) {
+        if (isFinishing || isDestroyed) return
+        if (noInternetDialog?.isShowing == true) return
+
+        noInternetDialog = AlertDialog.Builder(this)
+            .setTitle("No internet connection")
+            .setMessage("$message\n\nYour Popular Foods list still works without internet.")
+            .setPositiveButton("Open settings") { _, _ -> openConnectivitySettings() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun openConnectivitySettings() {
+        try {
+            startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
+        } catch (e: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+            } catch (e2: ActivityNotFoundException) {
+                Toast.makeText(this, "Please turn on Wi-Fi or mobile data", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     // ---------- Quantity bottom sheet (grams / servings with live kcal) ----------

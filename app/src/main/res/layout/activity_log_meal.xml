@@ -60,6 +60,7 @@
                     android:backgroundTint="#4F7942"
                     android:drawableStart="@android:drawable/ic_menu_search"
                     android:hint="Search food..."
+                    android:imeOptions="actionSearch"
                     android:padding="10dp"
                     android:singleLine="true" />
 
@@ -73,6 +74,48 @@
                     app:tint="#FFFFFF" />
 
             </LinearLayout>
+
+            <!-- Online search (USDA FoodData Central) -->
+            <Button
+                android:id="@+id/btnSearchOnline"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#D8F0CE"
+                android:stateListAnimator="@null"
+                android:text="Search online (USDA)"
+                android:textColor="#315B2B"
+                android:textSize="12sp" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pbOnlineSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="#4F7942"
+                app:trackColor="#D8F0CE"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="6dp" />
+
+            <TextView
+                android:id="@+id/tvOnlineStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text=""
+                android:textColor="#718C43"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvOnlineFoods"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:nestedScrollingEnabled="false"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -153,11 +196,12 @@
                 android:nestedScrollingEnabled="false" />
 
             <TextView
+                android:id="@+id/tvRecentTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:layout_marginBottom="10dp"
-                android:text="Recent Meals"
+                android:text="Logged on this day"
                 android:textColor="#222222"
                 android:textSize="18sp"
                 android:textStyle="bold" />

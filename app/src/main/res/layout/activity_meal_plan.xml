@@ -35,100 +35,70 @@
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
-            <!-- Current Date -->
-            <TextView
-                android:id="@+id/txtCurrentDate"
+            <!-- Date navigator -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center"
-                android:text="November 28, 2026"
-                android:textColor="#4F7942"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="20dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:scrollbars="none">
+                <ImageButton
+                    android:id="@+id/btnPrevDay"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Previous day"
+                    android:src="@drawable/ic_chevron_left" />
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:id="@+id/btnPickDate"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_date_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
 
-                    <Button
-                        android:id="@+id/btnMonday"
-                        android:layout_width="70dp"
-                        android:layout_height="65dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Mon"
-                        android:textColor="#315B2B"
-                        android:textSize="11sp" />
+                    <TextView
+                        android:id="@+id/tvDayLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+                        android:drawablePadding="8dp"
+                        android:drawableTint="#4F7942"
+                        android:text="Today"
+                        android:textColor="#4F7942"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
 
-                    <Button
-                        android:id="@+id/btnTuesday"
-                        android:layout_width="70dp"
-                        android:layout_height="65dp"
-                        android:layout_marginStart="5dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Tue"
-                        android:textColor="#315B2B"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btnWednesday"
-                        android:layout_width="70dp"
-                        android:layout_height="65dp"
-                        android:layout_marginStart="5dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Wed"
-                        android:textColor="#315B2B"
-                        android:textSize="11sp" />
-
-                    <Button
-                        android:id="@+id/btnThursday"
-                        android:layout_width="70dp"
-                        android:layout_height="65dp"
-                        android:layout_marginStart="5dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Thu"
-                        android:textColor="#315B2B"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btnFriday"
-                        android:layout_width="65dp"
-                        android:layout_height="65dp"
-                        android:layout_marginStart="5dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Fri"
-                        android:textColor="#315B2B"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btnSaturday"
-                        android:layout_width="65dp"
-                        android:layout_height="65dp"
-                        android:layout_marginStart="5dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Sat"
-                        android:textColor="#315B2B"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btnSunday"
-                        android:layout_width="65dp"
-                        android:layout_height="65dp"
-                        android:layout_marginStart="5dp"
-                        android:backgroundTint="#D8F0CE"
-                        android:text="Sun"
-                        android:textColor="#315B2B"
+                    <TextView
+                        android:id="@+id/txtCurrentDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="December 11, 2026"
+                        android:textColor="#718C43"
                         android:textSize="12sp" />
 
                 </LinearLayout>
-            </HorizontalScrollView>
+
+                <ImageButton
+                    android:id="@+id/btnNextDay"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Next day"
+                    android:src="@drawable/ic_chevron_right" />
+
+            </LinearLayout>
 
             <!-- Daily Calorie Summary -->
             <LinearLayout

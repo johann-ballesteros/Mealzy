@@ -12,7 +12,7 @@ class CalorieCalculatorTest {
     // TDEE = 1748.75 * 1.55          = 2710.5625
     // Goal = 2710.5625 - 0.5 * 1100  = 2160.5625 -> 2161
     @Test
-    fun male_loss_isRoundedAndNotClamped() {
+    fun male_loss_isRoundedAndAboveFloor() {
         assertEquals(1748.75, CalorieCalculator.bmr("Male", 80.0, 175.0, 30), 0.001)
         val r = CalorieCalculator.dailyGoal("Male", 80.0, 175.0, 30, "Moderately Active", 75.0, 0.5)
         assertEquals(2161, r.kcal)
@@ -22,13 +22,28 @@ class CalorieCalculatorTest {
     // Female, 60 kg, 160 cm, 25 y, Sedentary, lose 5 kg at 0.5 kg/week
     // BMR  = 600 + 1000 - 125 - 161  = 1314
     // TDEE = 1314 * 1.2              = 1576.8
-    // Goal = 1576.8 - 550            = 1026.8 -> below 1200, clamped
+    // Goal = 1576.8 - 550            = 1026.8 -> 1027 (below 1200, NOT clamped, flagged)
     @Test
-    fun female_loss_hitsFloor() {
+    fun female_loss_belowFloor_isNotClamped() {
         assertEquals(1314.0, CalorieCalculator.bmr("Female", 60.0, 160.0, 25), 0.001)
         val r = CalorieCalculator.dailyGoal("Female", 60.0, 160.0, 25, "Sedentary", 55.0, 0.5)
-        assertEquals(1200, r.kcal)
+        assertEquals(1027, r.kcal)
         assertTrue(r.hitFloor)
+    }
+
+    // Same male as above but Sedentary, lose at 1.0 kg/week
+    // TDEE = 1748.75 * 1.2 = 2098.5; Goal = 2098.5 - 1100 = 998.5 -> 999 (kept as is)
+    @Test
+    fun male_loss_belowFloor_isFlaggedNotClamped() {
+        val r = CalorieCalculator.dailyGoal("Male", 80.0, 175.0, 30, "Sedentary", 79.0, 1.0)
+        assertEquals(999, r.kcal)
+        assertTrue(r.hitFloor)
+    }
+
+    @Test
+    fun effectivePace_isAlwaysTheSelectedPace() {
+        val r = CalorieCalculator.dailyGoal("Female", 60.0, 160.0, 25, "Sedentary", 55.0, 0.5)
+        assertEquals(0.5, CalorieCalculator.effectivePace("Female", 1576.8, r, 0.5), 0.0001)
     }
 
     // Female, 50 kg, 165 cm, 22 y, Lightly Active, gain 5 kg at 0.25 kg/week

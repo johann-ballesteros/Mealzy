@@ -101,7 +101,24 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:text="4. YOUR DATA"
+                    android:text="4. NUTRITION GUIDANCE"
+                    android:textColor="#648F0B"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Mealzy recommends a daily calorie target of at least 1,200 kcal for women and 1,500 kcal for men when losing weight. You may choose a pace that goes below this, but you do so at your own risk and will be asked to confirm. The National Nutrition Council (NNC) of the Philippines does not recommend fad diets for weight loss, as they may pose potential health risks. Please consult a doctor or a registered nutritionist-dietitian before following a very low-calorie plan."
+                    android:textColor="#333333"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="5. YOUR DATA"
                     android:textColor="#648F0B"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -118,7 +135,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:text="5. ACCEPTABLE USE"
+                    android:text="6. ACCEPTABLE USE"
                     android:textColor="#648F0B"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -135,7 +152,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:text="6. CHANGES"
+                    android:text="7. CHANGES"
                     android:textColor="#648F0B"
                     android:textSize="13sp"
                     android:textStyle="bold" />

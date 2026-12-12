@@ -42,7 +42,6 @@ class EditProfileActivity : AppCompatActivity() {
     private lateinit var spSpeed: Spinner
     private lateinit var etCustomPace: EditText
     private lateinit var tvPaceInfo: TextView
-    private lateinit var btnSafePace: Button
     private lateinit var spActivity: Spinner
     private lateinit var btnSave: Button
 
@@ -67,9 +66,11 @@ class EditProfileActivity : AppCompatActivity() {
         spSpeed = findViewById(R.id.spEditSpeed)
         etCustomPace = findViewById(R.id.etEditCustomPace)
         tvPaceInfo = findViewById(R.id.tvEditPaceInfo)
-        btnSafePace = findViewById(R.id.btnEditSafePace)
         spActivity = findViewById(R.id.spEditActivity)
         btnSave = findViewById(R.id.btnSaveProfile)
+
+        // The old "Use fastest safe pace" button (btnEditSafePace) is no longer used by the code.
+        // It stays hidden in the layout and can be deleted from activity_edit_profile.xml.
 
         findViewById<ImageButton>(R.id.btnEditBack).setOnClickListener { finish() }
 
@@ -82,14 +83,6 @@ class EditProfileActivity : AppCompatActivity() {
         spGoal.onPick { refreshPace() }
         spSpeed.onPick { refreshPace() }
         spActivity.onPick { refreshPace() }
-
-        btnSafePace.setOnClickListener {
-            val maintenance = currentMaintenance() ?: return@setOnClickListener
-            val safe = CalorieCalculator.maxSafeLossPace(spGender.selectedItem.toString(), maintenance)
-            spSpeed.setSelection(customIndex)
-            etCustomPace.setText(formatNumber(safe))
-            refreshPace()
-        }
 
         // Disabled until the saved profile has loaded, so a blank form can never be saved.
         btnSave.isEnabled = false
@@ -201,7 +194,6 @@ class EditProfileActivity : AppCompatActivity() {
         llPace.visibility = if (hasPace) View.VISIBLE else View.GONE
         etCustomPace.visibility =
             if (spSpeed.selectedItemPosition == customIndex) View.VISIBLE else View.GONE
-        btnSafePace.visibility = View.GONE
         tvPaceInfo.visibility = View.GONE
         if (!hasPace || goal == null) return
 
@@ -223,20 +215,16 @@ class EditProfileActivity : AppCompatActivity() {
             !check.belowFloor ->
                 showPaceMessage("This gives you about ${formatInt(check.targetKcal)} kcal/day.", Tone.INFO)
 
-            check.safePace >= CalorieCalculator.PACE_MIN -> {
-                showPaceMessage(
-                    "At this pace your target would be ${formatInt(check.targetKcal)} kcal, below the " +
-                            "${formatInt(check.floorKcal)} kcal minimum. Your fastest safe pace is " +
-                            "${formatNumber(check.safePace)} kg/week.",
-                    Tone.WARNING
-                )
-                btnSafePace.text = "Use fastest safe pace (${formatNumber(check.safePace)} kg/week)"
-                btnSafePace.visibility = View.VISIBLE
-            }
+            check.safePace >= CalorieCalculator.PACE_MIN -> showPaceMessage(
+                "At this pace your target would be ${formatInt(check.targetKcal)} kcal, below the " +
+                        "${formatInt(check.floorKcal)} kcal minimum. Your fastest safe pace is " +
+                        "${formatNumber(check.safePace)} kg/week.",
+                Tone.WARNING
+            )
 
             else -> showPaceMessage(
-                "Your maintenance calories are very close to the ${formatInt(check.floorKcal)} kcal " +
-                        "minimum, so a safe weight-loss pace isn't available. Your target will be set to the minimum.",
+                "Your target would be ${formatInt(check.targetKcal)} kcal, below the " +
+                        "${formatInt(check.floorKcal)} kcal minimum, and no safe pace is available.",
                 Tone.WARNING
             )
         }
@@ -325,12 +313,6 @@ class EditProfileActivity : AppCompatActivity() {
             goalWeightKg = weight + direction,
             weeklySpeed = speed
         )
-        val maintenance = CalorieCalculator.tdee(
-            CalorieCalculator.bmr(gender, weight, height, age), activityLevel
-        )
-        // Store the pace the user actually gets, so Profile never contradicts the daily goal.
-        val savedSpeed = if (goalType == CalorieCalculator.GOAL_MAINTAIN) 0.0
-        else CalorieCalculator.effectivePace(gender, maintenance, result, speed)
 
         val updates = hashMapOf<String, Any>(
             "fullName" to name,
@@ -340,24 +322,32 @@ class EditProfileActivity : AppCompatActivity() {
             "weight" to weight,
             "height" to height,
             "goalType" to goalType,
-            "weeklySpeed" to savedSpeed,
+            "weeklySpeed" to speed,
             "dailyCalorieGoal" to result.kcal
         )
 
+        val write = { writeProfile(user.uid, updates, result.kcal) }
+
+        // A loss target under the recommended minimum needs an explicit confirmation.
+        if (goalType == CalorieCalculator.GOAL_LOSE && result.hitFloor) {
+            WeightLossWarning.show(this, result.kcal, CalorieCalculator.floorFor(gender), write)
+        } else {
+            write()
+        }
+    }
+
+    private fun writeProfile(uid: String, updates: HashMap<String, Any>, kcal: Int) {
         btnSave.isEnabled = false
 
         // Profile fields and the recalculated goal go out in one write.
         FirebaseFirestore.getInstance()
             .collection("users")
-            .document(user.uid)
+            .document(uid)
             .set(updates, SetOptions.merge())
             .addOnSuccessListener {
-                val adjusted = if (result.hitFloor) {
-                    " (pace adjusted to ${formatNumber(savedSpeed)} kg/week)"
-                } else ""
                 Toast.makeText(
                     this,
-                    "Profile updated. New daily goal: ${formatInt(result.kcal)} kcal$adjusted",
+                    "Profile updated. New daily goal: ${formatInt(kcal)} kcal",
                     Toast.LENGTH_LONG
                 ).show()
                 finish()

@@ -1,3 +1,69 @@
 <resources>
     <string name="app_name">Mealzy</string>
+
+    <!-- Infos: shared -->
+    <string name="infos_back_cd">Back</string>
+    <string name="infos_logo_cd">Mealzy logo</string>
+    <string name="infos_step_default">1 / 6</string>
+    <string name="infos_check">✓</string>
+    <string name="infos_dash">—</string>
+    <string name="infos_next">"Next  →"</string>
+    <string name="infos_go_back">Go Back</string>
+
+    <!-- Infos: gender -->
+    <string name="infos_gender_title">Let\'s get to know you!</string>
+    <string name="infos_gender_subtitle">Select your gender.</string>
+    <string name="infos_symbol_male">♂</string>
+    <string name="infos_male">Male</string>
+    <string name="infos_symbol_female">♀</string>
+    <string name="infos_female">Female</string>
+
+    <!-- Infos: age -->
+    <string name="infos_age_title">How old are you?</string>
+    <string name="infos_age_subtitle">Scroll to select your age.</string>
+    <string name="infos_age_unit">Years old</string>
+
+    <!-- Infos: measurements -->
+    <string name="infos_measure_title">Let\'s set your measurements</string>
+    <string name="infos_measure_subtitle">Scroll each column to set your values.</string>
+    <string name="infos_height_label">Height (cm)</string>
+    <string name="infos_weight_label">Weight (kg)</string>
+
+    <!-- Infos: activity -->
+    <string name="infos_activity_title">How active are you?</string>
+    <string name="infos_activity_subtitle">Choose what best describes your week.</string>
+
+    <!-- Infos: goal and pace -->
+    <string name="infos_goal_title">What\'s your goal?</string>
+    <string name="infos_goal_subtitle">Select your goal and preferred pace.</string>
+    <string name="infos_symbol_lose">↓</string>
+    <string name="infos_goal_lose">Lose\nWeight</string>
+    <string name="infos_symbol_maintain">＝</string>
+    <string name="infos_goal_maintain">Maintain\nWeight</string>
+    <string name="infos_symbol_gain">↑</string>
+    <string name="infos_goal_gain">Gain\nWeight</string>
+    <string name="infos_pace_question">How fast do you want to reach your goal?</string>
+    <string name="infos_custom_pace_label">Your pace (kg per week)</string>
+    <string name="infos_custom_pace_hint">e.g. 0.4</string>
+    <string name="infos_pace_edit_note">You can edit your goal pace later in your profile settings.</string>
+    <string name="infos_maintain_hint">No pace needed. Your daily calories will be set to keep your current weight.</string>
+
+    <!-- Infos: summary -->
+    <string name="infos_summary_title">Goal Summary</string>
+    <string name="infos_summary_subtitle">Here\'s your personalized plan.</string>
+    <string name="infos_sum_goal">Goal</string>
+    <string name="infos_sum_weight">Current weight</string>
+    <string name="infos_sum_pace">Selected pace</string>
+    <string name="infos_sum_maintenance">Maintenance calories</string>
+    <string name="infos_sum_target">Daily calorie target</string>
+    <string name="infos_kcal">kcal</string>
+    <string name="infos_sum_note">Your target is below the recommended minimum. Please consult a doctor or a registered nutritionist-dietitian.</string>
+
+    <!-- Weight-loss warning dialog -->
+    <string name="weight_warning_icon">⚠️</string>
+    <string name="weight_warning_title">Beyond safe weight loss</string>
+    <string name="weight_warning_message">Your chosen pace sets a daily target of %1$s kcal, below the %2$s kcal minimum Mealzy recommends.</string>
+    <string name="weight_warning_advice">We advise consulting a doctor or a registered nutritionist-dietitian before continuing.</string>
+    <string name="weight_warning_confirm">Confirm</string>
+    <string name="weight_warning_cancel">Go back</string>
 </resources>

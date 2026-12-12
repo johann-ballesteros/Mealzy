@@ -3,11 +3,15 @@ package com.example.simpleauthentication
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
+/**
+ * [kcal] is the daily target. [hitFloor] is true when that target is below the gender's
+ * recommended minimum. The target is no longer raised to the minimum; the user is warned instead.
+ */
 data class DailyGoalResult(val kcal: Int, val hitFloor: Boolean)
 
 /**
  * Result of checking a chosen pace.
- * [targetKcal] is the unclamped daily target; [belowFloor] is true when it is under [floorKcal].
+ * [targetKcal] is the daily target; [belowFloor] is true when it is under [floorKcal].
  * [safePace] is the fastest pace that stays at or above the floor (loss only).
  */
 data class PaceCheck(
@@ -53,8 +57,9 @@ object CalorieCalculator {
     }
 
     /**
-     * Loss: tdee - weeklySpeed * 1100, clamped to the gender floor (hitFloor = true if clamped).
-     * Gain: tdee + weeklySpeed * 1100. Same weight: tdee. Rounded to the nearest int.
+     * Loss: tdee - weeklySpeed * 1100. Not clamped; hitFloor = true when the target is under
+     * the gender floor so the UI can warn. Gain: tdee + weeklySpeed * 1100. Same weight: tdee.
+     * Rounded to the nearest int.
      */
     fun dailyGoal(
         gender: String,
@@ -71,9 +76,7 @@ object CalorieCalculator {
         return when {
             goalWeightKg < weightKg -> {
                 val target = (maintenance - adjustment).roundToInt()
-                val floor = floorFor(gender)
-                if (target < floor) DailyGoalResult(floor, true)
-                else DailyGoalResult(target, false)
+                DailyGoalResult(target, target < floorFor(gender))
             }
             goalWeightKg > weightKg ->
                 DailyGoalResult((maintenance + adjustment).roundToInt(), false)
@@ -88,15 +91,17 @@ object CalorieCalculator {
         return (floor(raw * 100 + 1e-9) / 100).coerceAtLeast(0.0)
     }
 
-    /** The pace the user really gets: the selected one, or the safe maximum when the floor applied. */
+    /**
+     * The pace the user really gets. Targets are no longer clamped, so this is always the
+     * selected pace. Kept so existing callers (ProfileActivity) keep compiling.
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun effectivePace(
         gender: String,
         maintenance: Double,
         result: DailyGoalResult,
         selectedPace: Double
-    ): Double =
-        if (result.hitFloor) minOf(selectedPace, maxSafeLossPace(gender, maintenance))
-        else selectedPace
+    ): Double = selectedPace
 
     /** Used for live feedback while the user picks a pace. [goalType] is one of the GOAL_* values. */
     fun checkPace(gender: String, maintenance: Double, goalType: String, pace: Double): PaceCheck {

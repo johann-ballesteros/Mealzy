@@ -115,7 +115,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="4. For safety, a weight-loss target never drops below 1,200 kcal per day for women or 1,500 kcal per day for men. If your pace would go lower, we adjust it and your goal takes a little longer."
+                    android:text="4. Mealzy recommends a weight-loss target of at least 1,200 kcal per day for women or 1,500 kcal per day for men. You can choose a pace that goes below this, but you will be asked to confirm. The National Nutrition Council (NNC) does not recommend fad diets for weight loss, as they may pose potential health risks, so please consult a doctor or registered nutritionist-dietitian first."
                     android:textColor="#333333"
                     android:textSize="14sp" />
 

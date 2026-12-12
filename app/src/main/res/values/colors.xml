@@ -23,4 +23,7 @@
     <color name="mealzy_teal_tint">#DFF3F1</color>
     <color name="mealzy_coral">#E2725B</color>
     <color name="mealzy_coral_tint">#FDEAE5</color>
+    <!--  Bottom navigation: orange "+" tile (normal and selected)  -->
+    <color name="mealzy_orange">#F58A1F</color>
+    <color name="mealzy_orange_dark">#C25E00</color>
 </resources>

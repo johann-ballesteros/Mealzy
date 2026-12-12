@@ -1,85 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="65dp"
-    android:background="#FFFFFF"
-    android:elevation="8dp"
-    android:gravity="center"
-    android:orientation="horizontal">
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingStart="16dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
 
-    <!-- Meal Plan -->
+    <!-- Floating rounded bar -->
     <LinearLayout
-        android:id="@+id/btnMealPlan"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="@drawable/bg_nav_bar"
+        android:elevation="10dp"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/ivNavMealPlan"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_menu_month" />
+        <!-- Home -->
+        <LinearLayout
+            android:id="@+id/btnMealPlan"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvNavMealPlan"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Home"
-            android:textColor="#777777"
-            android:textSize="12sp" />
+            <ImageView
+                android:id="@+id/ivNavMealPlan"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:contentDescription="Home"
+                android:padding="4dp"
+                android:src="@drawable/ic_nav_home" />
 
+            <TextView
+                android:id="@+id/tvNavMealPlan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Home"
+                android:textColor="@color/mealzy_muted_light"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Plan Meals (orange "+" tile) -->
+        <LinearLayout
+            android:id="@+id/btnLogMeal"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivNavLogMeal"
+                android:layout_width="36dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_nav_plus"
+                android:backgroundTint="@color/mealzy_orange"
+                android:contentDescription="Plan meals"
+                android:padding="4dp"
+                android:src="@drawable/ic_nav_plus" />
+
+            <TextView
+                android:id="@+id/tvNavLogMeal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Plan Meals"
+                android:textColor="@color/mealzy_orange"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Profile -->
+        <LinearLayout
+            android:id="@+id/btnProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivNavProfile"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:contentDescription="Profile"
+                android:padding="4dp"
+                android:src="@drawable/ic_nav_profile" />
+
+            <TextView
+                android:id="@+id/tvNavProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Profile"
+                android:textColor="@color/mealzy_muted_light"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
-
-    <!-- Log Meal -->
-    <LinearLayout
-        android:id="@+id/btnLogMeal"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <ImageView
-            android:id="@+id/ivNavLogMeal"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_input_add" />
-
-        <TextView
-            android:id="@+id/tvNavLogMeal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Plan Meals"
-            android:textColor="#777777"
-            android:textSize="12sp" />
-
-    </LinearLayout>
-
-    <!-- Profile -->
-    <LinearLayout
-        android:id="@+id/btnProfile"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <ImageView
-            android:id="@+id/ivNavProfile"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_menu_myplaces" />
-
-        <TextView
-            android:id="@+id/tvNavProfile"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Profile"
-            android:textColor="#777777"
-            android:textSize="12sp" />
-
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

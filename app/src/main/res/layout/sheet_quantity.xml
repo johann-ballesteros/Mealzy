@@ -24,5 +24,5 @@
         <TextView android:id="@+id/tvQtyPreview" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="= 0 kcal" android:textColor="@color/mealzy_text" android:textSize="26sp" android:textStyle="bold"/>
         <TextView android:id="@+id/tvQtyBreakdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/mealzy_muted" android:textSize="12sp"/>
     </LinearLayout>
-    <Button android:id="@+id/btnQtyAdd" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp" android:backgroundTint="@color/mealzy_green" android:stateListAnimator="@null" android:text="ADD TO MEAL" android:textColor="@color/white" android:textSize="15sp" android:textStyle="bold" app:cornerRadius="27dp"/>
+    <Button android:id="@+id/btnQtyAdd" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp" android:backgroundTint="@color/mealzy_green" android:stateListAnimator="@null" android:text="ADD TO PLAN" android:textColor="@color/white" android:textSize="15sp" android:textStyle="bold" app:cornerRadius="27dp"/>
 </LinearLayout>

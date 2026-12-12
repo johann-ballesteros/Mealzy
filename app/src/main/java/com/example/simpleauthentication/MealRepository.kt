@@ -6,13 +6,19 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
+object MealStatus {
+    const val PLANNED = "planned"
+    const val CONSUMED = "consumed"
+}
+
 data class Meal(
     val id: String = "",
     val date: String,          // "yyyy-MM-dd"
     val mealType: String,      // "Breakfast" / "Lunch" / "Dinner" / "Snacks"
     val name: String,
     val kcal: Int,
-    val createdAt: Timestamp = Timestamp.now()
+    val createdAt: Timestamp = Timestamp.now(),
+    val status: String = MealStatus.CONSUMED
 )
 
 object MealRepository {
@@ -30,7 +36,8 @@ object MealRepository {
         mealType = getString("mealType") ?: "",
         name = getString("name") ?: "",
         kcal = (get("kcal") as? Number)?.toInt() ?: 0,
-        createdAt = getTimestamp("createdAt") ?: Timestamp(0, 0)
+        createdAt = getTimestamp("createdAt") ?: Timestamp(0, 0),
+        status = getString("status") ?: MealStatus.CONSUMED
     )
 
     /**
@@ -50,7 +57,8 @@ object MealRepository {
             "mealType" to meal.mealType,
             "name" to meal.name,
             "kcal" to meal.kcal,
-            "createdAt" to meal.createdAt
+            "createdAt" to meal.createdAt,
+            "status" to meal.status
         )
 
         doc.set(data)
@@ -87,6 +95,33 @@ object MealRepository {
         mealsCollection(uid).document(id)
             .delete()
             .addOnSuccessListener { onDone(Result.success(Unit)) }
+            .addOnFailureListener { onDone(Result.failure(it)) }
+    }
+
+    /**
+     * Flips a PLANNED meal to CONSUMED inside a transaction, so tapping twice
+     * can never count it twice. Result is true if it changed, false if it was already consumed.
+     */
+    fun consumeMeal(id: String, onDone: (Result<Boolean>) -> Unit) {
+        val uid = currentUid()
+        if (uid == null) {
+            onDone(Result.failure(IllegalStateException("Not logged in")))
+            return
+        }
+
+        val ref = mealsCollection(uid).document(id)
+
+        db().runTransaction { transaction ->
+            val snap = transaction.get(ref)
+            val status = snap.getString("status") ?: MealStatus.CONSUMED
+            if (status == MealStatus.PLANNED) {
+                transaction.update(ref, "status", MealStatus.CONSUMED)
+                true
+            } else {
+                false
+            }
+        }
+            .addOnSuccessListener { changed -> onDone(Result.success(changed)) }
             .addOnFailureListener { onDone(Result.failure(it)) }
     }
 

@@ -29,11 +29,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.datepicker.MaterialDatePicker
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Meal PLANNING page: choose a date, then add / edit / delete planned meals for it. */
 class LogMealActivity : AppCompatActivity() {
 
     private enum class QuantityMode { SERVINGS, GRAMS }
@@ -48,11 +52,11 @@ class LogMealActivity : AppCompatActivity() {
     private val mealTypes = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
 
     private lateinit var selectedType: String
-    private lateinit var selectedDate: String // yyyy-MM-dd
+    private var selectedDate: LocalDate = LocalDate.now()
 
     private lateinit var typeTiles: Map<String, TypeTile>
     private lateinit var foodAdapter: FoodAdapter
-    private lateinit var mealAdapter: MealAdapter
+    private lateinit var planAdapter: PlanAdapter
 
     // Search + live suggestions
     private lateinit var etSearchFood: EditText
@@ -92,13 +96,9 @@ class LogMealActivity : AppCompatActivity() {
 
         selectedType = intent.getStringExtra("mealType")
             ?.takeIf { it in mealTypes } ?: "Breakfast"
-        selectedDate = intent.getStringExtra("date")
-            ?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
-            ?: LocalDate.now().toString()
-
-        findViewById<TextView>(R.id.tvLogDate).text =
-            "Logging for " + LocalDate.parse(selectedDate)
-                .format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
+        intent.getStringExtra("date")
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.let { selectedDate = it }
 
         etSearchFood = findViewById(R.id.etSearchFood)
         tvRecentEmpty = findViewById(R.id.tvRecentEmpty)
@@ -106,17 +106,59 @@ class LogMealActivity : AppCompatActivity() {
         setupCategories()
         setupFoodList()
         setupSuggestions()
-        setupRecentMeals()
+        setupPlannedList()
+        setupDateNavigator()
         setupCustomFood()
         BottomNav.setup(this, BottomNav.Tab.LOG_MEAL)
 
-        refreshRecent()
+        updateDateHeader()
+        refreshPlanned()
     }
 
     override fun onDestroy() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         quantitySheet?.dismiss()
         super.onDestroy()
+    }
+
+    // ---------- Date selector ----------
+
+    private fun setupDateNavigator() {
+        findViewById<View>(R.id.btnLogPrevDay).setOnClickListener {
+            selectedDate = selectedDate.minusDays(1)
+            onDateChanged()
+        }
+        findViewById<View>(R.id.btnLogNextDay).setOnClickListener {
+            selectedDate = selectedDate.plusDays(1)
+            onDateChanged()
+        }
+        findViewById<View>(R.id.tvLogDate).setOnClickListener { showDatePicker() }
+    }
+
+    private fun showDatePicker() {
+        // MaterialDatePicker works in UTC milliseconds.
+        val initial = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Select date")
+            .setSelection(initial)
+            .build()
+
+        picker.addOnPositiveButtonClickListener { millis ->
+            selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            onDateChanged()
+        }
+        picker.show(supportFragmentManager, "planDatePicker")
+    }
+
+    private fun onDateChanged() {
+        updateDateHeader()
+        refreshPlanned()
+    }
+
+    private fun updateDateHeader() {
+        val text = selectedDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
+        findViewById<TextView>(R.id.tvLogDate).text = "Planning for $text"
     }
 
     // ---------- Meal types ----------
@@ -290,7 +332,7 @@ class LogMealActivity : AppCompatActivity() {
         val tvBreakdown = view.findViewById<TextView>(R.id.tvQtyBreakdown)
         val btnAdd = view.findViewById<Button>(R.id.btnQtyAdd)
 
-        tvTitle.text = "Add to $selectedType"
+        tvTitle.text = "Plan for $selectedType"
         tvFood.text = displayName
         tvBase.text = if (grams) "${food.kcal} kcal per 100 g" else "${food.kcal} kcal per serving"
         tvAmountLabel.text = if (grams) "Amount (grams)" else "Servings"
@@ -371,7 +413,7 @@ class LogMealActivity : AppCompatActivity() {
                 if (amount == 1.0) food.name else "${food.name} × ${formatQty(amount)}"
             }
 
-            logMeal(name, kcal)
+            planMeal(name, kcal)
             sheet.dismiss()
         }
 
@@ -395,25 +437,31 @@ class LogMealActivity : AppCompatActivity() {
     private fun formatQty(value: Double): String =
         String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
 
-    // ---------- Logged on this day (recent 5, newest on top) ----------
+    // ---------- Planned meals for the selected date ----------
 
-    private fun setupRecentMeals() {
-        mealAdapter = MealAdapter { meal -> deleteMeal(meal) }
+    private fun setupPlannedList() {
+        planAdapter = PlanAdapter(
+            manage = true,
+            onEdit = { meal -> showEditDialog(meal) },
+            onDelete = { meal -> confirmDelete(meal) }
+        )
 
-        val rvRecent = findViewById<RecyclerView>(R.id.rvRecentMeals)
-        rvRecent.layoutManager = LinearLayoutManager(this)
-        rvRecent.adapter = mealAdapter
+        val rvPlanned = findViewById<RecyclerView>(R.id.rvRecentMeals)
+        rvPlanned.layoutManager = LinearLayoutManager(this)
+        rvPlanned.adapter = planAdapter
     }
 
-    private fun refreshRecent() {
+    private fun refreshPlanned() {
+        val requestedDate = selectedDate
         MealRepository.getMealsForDate(
-            date = selectedDate,
-            // Repository returns oldest first; reverse so the newest (including a
-            // food you just logged again) is on top, then keep the latest 5.
+            date = requestedDate.toString(),
             onResult = { meals ->
-                val recent = meals.reversed().take(5)
-                mealAdapter.submit(recent)
-                tvRecentEmpty.visibility = if (recent.isEmpty()) View.VISIBLE else View.GONE
+                // Ignore stale responses if the user already switched days.
+                if (requestedDate == selectedDate) {
+                    val planned = meals.filter { it.status == MealStatus.PLANNED }
+                    planAdapter.submit(planned)
+                    tvRecentEmpty.visibility = if (planned.isEmpty()) View.VISIBLE else View.GONE
+                }
             },
             onError = { e ->
                 Toast.makeText(this, "Unable to load meals: ${e.message}", Toast.LENGTH_LONG).show()
@@ -421,37 +469,101 @@ class LogMealActivity : AppCompatActivity() {
         )
     }
 
+    private fun confirmDelete(meal: Meal) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete planned meal?")
+            .setMessage(meal.name)
+            .setPositiveButton("Delete") { _, _ -> deleteMeal(meal) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun deleteMeal(meal: Meal) {
         MealRepository.deleteMeal(meal.id) { result ->
             result.onSuccess {
                 Toast.makeText(this, "Meal deleted", Toast.LENGTH_SHORT).show()
-                refreshRecent()
+                refreshPlanned()
             }.onFailure { e ->
                 Toast.makeText(this, "Delete failed: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
 
-    // ---------- Logging ----------
+    private fun showEditDialog(meal: Meal) {
+        val layout = LinearLayout(this)
+        layout.orientation = LinearLayout.VERTICAL
+        layout.setPadding(50, 20, 50, 0)
 
-    private fun logMeal(name: String, kcal: Int) {
+        val etName = EditText(this)
+        etName.hint = "Food name"
+        etName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        etName.setSingleLine()
+        etName.setText(meal.name)
+
+        val etKcal = EditText(this)
+        etKcal.hint = "Calories (kcal)"
+        etKcal.inputType = InputType.TYPE_CLASS_NUMBER
+        etKcal.setSingleLine()
+        etKcal.setText(meal.kcal.toString())
+
+        layout.addView(etName)
+        layout.addView(etKcal)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Edit planned meal")
+            .setView(layout)
+            .setPositiveButton("Save", null) // overridden below so invalid input keeps it open
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = etName.text.toString().trim()
+                val kcal = etKcal.text.toString().trim().toIntOrNull()
+
+                when {
+                    name.isEmpty() ->
+                        Toast.makeText(this, "Please enter a food name", Toast.LENGTH_SHORT).show()
+                    kcal == null || kcal <= 0 ->
+                        Toast.makeText(this, "Calories must be greater than 0", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        MealRepository.updateMeal(meal.id, name, kcal) { result ->
+                            result.onSuccess {
+                                Toast.makeText(this, "Meal updated", Toast.LENGTH_SHORT).show()
+                                refreshPlanned()
+                                dialog.dismiss()
+                            }.onFailure { e ->
+                                Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    // ---------- Planning (saves with status = planned) ----------
+
+    private fun planMeal(name: String, kcal: Int) {
         if (isSaving) return // ignore taps while a save is in flight
         isSaving = true
 
         val meal = Meal(
-            date = selectedDate,
+            date = selectedDate.toString(),
             mealType = selectedType,
             name = name,
-            kcal = kcal
+            kcal = kcal,
+            status = MealStatus.PLANNED
         )
 
         MealRepository.addMeal(meal) { result ->
             isSaving = false
             result.onSuccess {
-                Toast.makeText(this, "Added $name to $selectedType", Toast.LENGTH_SHORT).show()
-                refreshRecent()
+                Toast.makeText(this, "Planned $name for $selectedType", Toast.LENGTH_SHORT).show()
+                refreshPlanned()
             }.onFailure { e ->
-                Toast.makeText(this, "Unable to log meal: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Unable to plan meal: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -500,7 +612,7 @@ class LogMealActivity : AppCompatActivity() {
                     kcal == null || kcal <= 0 ->
                         Toast.makeText(this, "Calories must be greater than 0", Toast.LENGTH_SHORT).show()
                     else -> {
-                        logMeal(name, kcal)
+                        planMeal(name, kcal)
                         dialog.dismiss()
                     }
                 }

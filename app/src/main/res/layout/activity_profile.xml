@@ -308,7 +308,7 @@
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="8dp"
                 android:letterSpacing="0.1"
-                android:text="ABOUT &amp; SUPPORT"
+                android:text="ABOUT"
                 android:textColor="@color/mealzy_green_bright"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -363,7 +363,7 @@
                     android:background="@color/mealzy_stroke" />
 
                 <LinearLayout
-                    android:id="@+id/btnCustomerService"
+                    android:id="@+id/btnTerms"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
@@ -380,7 +380,7 @@
                         android:backgroundTint="@color/mealzy_coral_tint"
                         android:contentDescription="@null"
                         android:padding="10dp"
-                        android:src="@android:drawable/ic_menu_help"
+                        android:src="@android:drawable/ic_menu_agenda"
                         app:tint="@color/mealzy_coral" />
 
                     <TextView
@@ -388,7 +388,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
-                        android:text="Customer Service"
+                        android:text="Terms of Service"
                         android:textColor="@color/mealzy_text"
                         android:textSize="15sp" />
 

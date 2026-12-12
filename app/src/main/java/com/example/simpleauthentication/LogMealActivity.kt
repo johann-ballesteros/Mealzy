@@ -3,18 +3,22 @@ package com.example.simpleauthentication
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -37,7 +41,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Meal PLANNING page: choose a date, then add / edit / delete planned meals for it. */
+/** Meal PLANNING page: choose a date, then add / edit / delete meals for it. */
 class LogMealActivity : AppCompatActivity() {
 
     private enum class QuantityMode { SERVINGS, GRAMS }
@@ -51,12 +55,26 @@ class LogMealActivity : AppCompatActivity() {
 
     private val mealTypes = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
 
+    private val fullDateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
+    private val shortDateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
+    private val shortDateYearFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
+
     private lateinit var selectedType: String
     private var selectedDate: LocalDate = LocalDate.now()
+
+    /** Set when arriving from Home: that meal's card is scrolled into view and outlined once. */
+    private var highlightMealId: String? = null
 
     private lateinit var typeTiles: Map<String, TypeTile>
     private lateinit var foodAdapter: FoodAdapter
     private lateinit var planAdapter: PlanAdapter
+    private lateinit var svLog: ScrollView
+
+    // Popular foods: shown a page at a time, "Load more" reveals the next page.
+    private val foodPageSize = 6
+    private var foodResults: List<FoodItem> = emptyList()
+    private var foodLimit = foodPageSize
+    private lateinit var btnLoadMore: Button
 
     // Search + live suggestions
     private lateinit var etSearchFood: EditText
@@ -68,6 +86,7 @@ class LogMealActivity : AppCompatActivity() {
     private var suggestToken = 0
 
     private var quantitySheet: BottomSheetDialog? = null
+    private var editSheet: BottomSheetDialog? = null
 
     // Blocks a second save while one is still in flight.
     private var isSaving = false
@@ -99,7 +118,10 @@ class LogMealActivity : AppCompatActivity() {
         intent.getStringExtra("date")
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             ?.let { selectedDate = it }
+        highlightMealId = intent.getStringExtra("mealId")
 
+        svLog = findViewById(R.id.svLog)
+        btnLoadMore = findViewById(R.id.btnLoadMoreFoods)
         etSearchFood = findViewById(R.id.etSearchFood)
         tvRecentEmpty = findViewById(R.id.tvRecentEmpty)
 
@@ -113,12 +135,29 @@ class LogMealActivity : AppCompatActivity() {
 
         updateDateHeader()
         refreshPlanned()
+
+        // Arriving from Home's "+ Add Meal": jump straight into the search bar.
+        if (intent.getBooleanExtra("focusSearch", false)) {
+            focusSearchBar()
+        }
     }
 
     override fun onDestroy() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         quantitySheet?.dismiss()
+        editSheet?.dismiss()
         super.onDestroy()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    /** Puts the cursor in the search bar and opens the keyboard. */
+    private fun focusSearchBar() {
+        etSearchFood.post {
+            etSearchFood.requestFocus()
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(etSearchFood, InputMethodManager.SHOW_IMPLICIT)
+        }
     }
 
     // ---------- Date selector ----------
@@ -132,7 +171,7 @@ class LogMealActivity : AppCompatActivity() {
             selectedDate = selectedDate.plusDays(1)
             onDateChanged()
         }
-        findViewById<View>(R.id.tvLogDate).setOnClickListener { showDatePicker() }
+        findViewById<View>(R.id.btnLogPickDate).setOnClickListener { showDatePicker() }
     }
 
     private fun showDatePicker() {
@@ -156,10 +195,18 @@ class LogMealActivity : AppCompatActivity() {
         refreshPlanned()
     }
 
+    /** Same wording as Home: "Today" / "Thu, Dec 10" on top, full date underneath. */
     private fun updateDateHeader() {
-        val text = selectedDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
-        findViewById<TextView>(R.id.tvLogDate).text = "Planning for $text"
-        findViewById<TextView>(R.id.tvRecentTitle).text = "Planned for $text"
+        val today = LocalDate.now()
+        val full = selectedDate.format(fullDateFormatter)
+
+        findViewById<TextView>(R.id.tvLogDayLabel).text = when {
+            selectedDate == today -> "Today"
+            selectedDate.year == today.year -> selectedDate.format(shortDateFormatter)
+            else -> selectedDate.format(shortDateYearFormatter)
+        }
+        findViewById<TextView>(R.id.tvLogDate).text = full
+        findViewById<TextView>(R.id.tvRecentTitle).text = "Meals for $full"
     }
 
     // ---------- Meal types ----------
@@ -198,14 +245,28 @@ class LogMealActivity : AppCompatActivity() {
         highlightCategory()
     }
 
-    /** Selected type gets its saturated accent colour, bold label and a slightly bigger circle. */
+    /**
+     * Selected type gets a ring in its accent colour drawn INSIDE the circle (as a foreground),
+     * so nothing grows past the view bounds and the border can't be clipped. No scaling.
+     */
     private fun highlightCategory() {
         typeTiles.forEach { (type, tile) ->
             val selected = type == selectedType
-            val fill = ContextCompat.getColor(this, if (selected) tile.accentRes else tile.tintRes)
-            tile.circle.backgroundTintList = ColorStateList.valueOf(fill)
-            tile.circle.scaleX = if (selected) 1.1f else 1f
-            tile.circle.scaleY = if (selected) 1.1f else 1f
+            val accent = ContextCompat.getColor(this, tile.accentRes)
+
+            tile.circle.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(this, tile.tintRes))
+            tile.circle.scaleX = 1f
+            tile.circle.scaleY = 1f
+            tile.circle.foreground = if (selected) {
+                GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke(dp(3), accent)
+                }
+            } else {
+                null
+            }
+
             tile.label.setTextColor(
                 ContextCompat.getColor(this, if (selected) R.color.mealzy_text else R.color.mealzy_muted)
             )
@@ -213,7 +274,7 @@ class LogMealActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- Popular foods (local, per serving) ----------
+    // ---------- Popular foods (local, per serving, paged) ----------
 
     private fun setupFoodList() {
         foodAdapter = FoodAdapter { food -> showQuantitySheet(food, QuantityMode.SERVINGS) }
@@ -221,7 +282,21 @@ class LogMealActivity : AppCompatActivity() {
         val rvFoods = findViewById<RecyclerView>(R.id.rvFoods)
         rvFoods.layoutManager = LinearLayoutManager(this)
         rvFoods.adapter = foodAdapter
-        foodAdapter.submit(FoodRepository.search(""))
+
+        btnLoadMore.setOnClickListener {
+            foodLimit += foodPageSize
+            showFoods()
+        }
+
+        foodResults = FoodRepository.search("")
+        foodLimit = foodPageSize
+        showFoods()
+    }
+
+    /** Shows the first [foodLimit] results; the button stays until everything is visible. */
+    private fun showFoods() {
+        foodAdapter.submit(foodResults.take(foodLimit))
+        btnLoadMore.visibility = if (foodResults.size > foodLimit) View.VISIBLE else View.GONE
     }
 
     // ---------- Live suggestions (local now, USDA after a short pause) ----------
@@ -252,8 +327,10 @@ class LogMealActivity : AppCompatActivity() {
         etSearchFood.doAfterTextChanged { text ->
             val query = text?.toString().orEmpty().trim()
 
-            // Popular Foods list keeps filtering as you type.
-            foodAdapter.submit(FoodRepository.search(query))
+            // Popular Foods list keeps filtering as you type (back to the first page).
+            foodResults = FoodRepository.search(query)
+            foodLimit = foodPageSize
+            showFoods()
 
             // Cancel any pending online lookup and invalidate in-flight ones.
             suggestRunnable?.let { handler.removeCallbacks(it) }
@@ -438,13 +515,13 @@ class LogMealActivity : AppCompatActivity() {
     private fun formatQty(value: Double): String =
         String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
 
-    // ---------- Planned meals for the selected date ----------
+    // ---------- Meals for the selected date ----------
 
     private fun setupPlannedList() {
         planAdapter = PlanAdapter(
             container = findViewById(R.id.llPlanned),
             manage = true,
-            onEdit = { meal -> showEditDialog(meal) },
+            onEdit = { meal -> showEditSheet(meal) },
             onDelete = { meal -> confirmDelete(meal) }
         )
     }
@@ -456,9 +533,10 @@ class LogMealActivity : AppCompatActivity() {
             onResult = { meals ->
                 // Ignore stale responses if the user already switched days.
                 if (requestedDate == selectedDate) {
-                    val planned = meals.filter { it.status == MealStatus.PLANNED }
-                    planAdapter.submit(planned)
-                    tvRecentEmpty.visibility = if (planned.isEmpty()) View.VISIBLE else View.GONE
+                    planAdapter.highlightId = highlightMealId
+                    planAdapter.submit(meals)
+                    tvRecentEmpty.visibility = if (meals.isEmpty()) View.VISIBLE else View.GONE
+                    scrollToHighlighted()
                 }
             },
             onError = { e ->
@@ -467,9 +545,25 @@ class LogMealActivity : AppCompatActivity() {
         )
     }
 
+    /** Scrolls the card opened from Home into view once; later refreshes draw it normally. */
+    private fun scrollToHighlighted() {
+        val id = highlightMealId ?: return
+        val row = planAdapter.viewFor(id) ?: return
+
+        highlightMealId = null
+        planAdapter.highlightId = null
+
+        row.post {
+            val rect = Rect()
+            row.getDrawingRect(rect)
+            svLog.offsetDescendantRectToMyCoords(row, rect)
+            svLog.smoothScrollTo(0, (rect.top - dp(140)).coerceAtLeast(0))
+        }
+    }
+
     private fun confirmDelete(meal: Meal) {
         AlertDialog.Builder(this)
-            .setTitle("Delete planned meal?")
+            .setTitle("Delete meal?")
             .setMessage(meal.name)
             .setPositiveButton("Delete") { _, _ -> deleteMeal(meal) }
             .setNegativeButton("Cancel", null)
@@ -487,58 +581,156 @@ class LogMealActivity : AppCompatActivity() {
         }
     }
 
-    private fun showEditDialog(meal: Meal) {
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(50, 20, 50, 0)
+    // ---------- Edit sheet (name, type, quantity, calories, delete) ----------
 
-        val etName = EditText(this)
-        etName.hint = "Food name"
-        etName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-        etName.setSingleLine()
+    private fun showEditSheet(meal: Meal) {
+        if (isFinishing || isDestroyed) return
+        editSheet?.dismiss()
+
+        val sheet = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_edit_meal, null)
+        sheet.setContentView(view)
+        sheet.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        editSheet = sheet
+
+        val tvIcon = view.findViewById<TextView>(R.id.tvEditIcon)
+        val tvDate = view.findViewById<TextView>(R.id.tvEditDate)
+        val tvStatus = view.findViewById<TextView>(R.id.tvEditStatus)
+        val etName = view.findViewById<EditText>(R.id.etEditMealName)
+        val etKcal = view.findViewById<EditText>(R.id.etEditMealKcal)
+        val tvCount = view.findViewById<TextView>(R.id.tvEditQtyCount)
+        val btnMinus = view.findViewById<TextView>(R.id.btnEditQtyMinus)
+        val btnPlus = view.findViewById<TextView>(R.id.btnEditQtyPlus)
+        val tvTotal = view.findViewById<TextView>(R.id.tvEditTotal)
+        val tvDelta = view.findViewById<TextView>(R.id.tvEditDelta)
+        val btnSave = view.findViewById<Button>(R.id.btnEditSave)
+        val btnDelete = view.findViewById<Button>(R.id.btnEditDelete)
+
+        val chips = mapOf(
+            "Breakfast" to view.findViewById<TextView>(R.id.chipEditBreakfast),
+            "Lunch" to view.findViewById<TextView>(R.id.chipEditLunch),
+            "Dinner" to view.findViewById<TextView>(R.id.chipEditDinner),
+            "Snacks" to view.findViewById<TextView>(R.id.chipEditSnacks)
+        )
+
+        // Header
+        tvIcon.text = FoodIcons.emojiFor(meal.name)
+        tvDate.text = runCatching {
+            LocalDate.parse(meal.date)
+                .format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.ENGLISH))
+        }.getOrDefault(meal.date)
+        tvStatus.text = if (meal.status == MealStatus.CONSUMED) "Consumed ✓" else "Planned"
+
+        // Form state. Quantity is a multiplier on the meal's saved calories.
+        var qty = 1.0
+        var type = meal.mealType.takeIf { it in mealTypes } ?: mealTypes.first()
+        var fromStepper = false
+
         etName.setText(meal.name)
-
-        val etKcal = EditText(this)
-        etKcal.hint = "Calories (kcal)"
-        etKcal.inputType = InputType.TYPE_CLASS_NUMBER
-        etKcal.setSingleLine()
         etKcal.setText(meal.kcal.toString())
 
-        layout.addView(etName)
-        layout.addView(etKcal)
+        fun parseKcal(): Int? = etKcal.text.toString().trim().toIntOrNull()?.takeIf { it > 0 }
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Edit planned meal")
-            .setView(layout)
-            .setPositiveButton("Save", null) // overridden below so invalid input keeps it open
-            .setNegativeButton("Cancel", null)
-            .create()
+        fun renderChips() {
+            chips.forEach { (t, chip) ->
+                val selected = t == type
+                chip.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(this, if (selected) R.color.mealzy_green else R.color.mealzy_mint)
+                )
+                chip.setTextColor(
+                    ContextCompat.getColor(this, if (selected) R.color.white else R.color.mealzy_green)
+                )
+            }
+        }
 
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val name = etName.text.toString().trim()
-                val kcal = etKcal.text.toString().trim().toIntOrNull()
+        fun refresh() {
+            tvCount.text = "×${formatQty(qty)}"
+            val kcal = parseKcal()
+            if (kcal == null) {
+                tvTotal.text = "= 0 kcal"
+                tvDelta.text = "Enter calories above 0"
+                btnSave.isEnabled = false
+                return
+            }
 
-                when {
-                    name.isEmpty() ->
-                        Toast.makeText(this, "Please enter a food name", Toast.LENGTH_SHORT).show()
-                    kcal == null || kcal <= 0 ->
-                        Toast.makeText(this, "Calories must be greater than 0", Toast.LENGTH_SHORT).show()
-                    else -> {
-                        MealRepository.updateMeal(meal.id, name, kcal) { result ->
-                            result.onSuccess {
-                                Toast.makeText(this, "Meal updated", Toast.LENGTH_SHORT).show()
-                                refreshPlanned()
-                                dialog.dismiss()
-                            }.onFailure { e ->
-                                Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
+            tvTotal.text = "= ${"%,d".format(kcal)} kcal"
+            val diff = kcal - meal.kcal
+            tvDelta.text = when {
+                diff == 0 -> "No change from ${"%,d".format(meal.kcal)} kcal"
+                diff > 0 -> "+${"%,d".format(diff)} kcal vs. before"
+                else -> "${"%,d".format(diff)} kcal vs. before"
+            }
+            btnSave.isEnabled = etName.text.toString().isNotBlank()
+        }
+
+        fun setQty(newQty: Double) {
+            qty = newQty.coerceIn(0.25, 20.0)
+            fromStepper = true
+            val kcal = (meal.kcal * qty).roundToInt().coerceAtLeast(1)
+            etKcal.setText(kcal.toString())
+            etKcal.setSelection(etKcal.text.length)
+            fromStepper = false
+            refresh()
+        }
+
+        fun snap(value: Double): Double = (value * 4).roundToInt() / 4.0
+
+        chips.forEach { (t, chip) ->
+            chip.setOnClickListener {
+                type = t
+                renderChips()
+            }
+        }
+        btnMinus.setOnClickListener { setQty(snap(qty) - 0.5) }
+        btnPlus.setOnClickListener { setQty(snap(qty) + 0.5) }
+
+        // Typing calories by hand keeps the quantity label in step with what was typed.
+        etKcal.doAfterTextChanged {
+            if (!fromStepper && meal.kcal > 0) {
+                parseKcal()?.let { qty = it.toDouble() / meal.kcal }
+            }
+            refresh()
+        }
+        etName.doAfterTextChanged { refresh() }
+
+        btnSave.setOnClickListener {
+            val name = etName.text.toString().trim()
+            val kcal = parseKcal() ?: return@setOnClickListener
+            if (name.isEmpty()) return@setOnClickListener
+
+            btnSave.isEnabled = false
+            MealRepository.updateMealDetails(meal.id, name, kcal, type) { result ->
+                result.onSuccess {
+                    Toast.makeText(this, "Meal updated", Toast.LENGTH_SHORT).show()
+                    refreshPlanned()
+                    sheet.dismiss()
+                }.onFailure { e ->
+                    btnSave.isEnabled = true
+                    Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
-        dialog.show()
+
+        btnDelete.setOnClickListener {
+            sheet.dismiss()
+            confirmDelete(meal)
+        }
+
+        sheet.setOnShowListener {
+            // Let the sheet's own rounded background (bg_sheet) show, and open fully.
+            sheet.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.let {
+                    it.setBackgroundColor(Color.TRANSPARENT)
+                    BottomSheetBehavior.from(it).apply {
+                        skipCollapsed = true
+                        state = BottomSheetBehavior.STATE_EXPANDED
+                    }
+                }
+        }
+
+        renderChips()
+        refresh()
+        sheet.show()
     }
 
     // ---------- Planning (saves with status = planned) ----------

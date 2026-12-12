@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="150dp"
+    android:viewportWidth="200"
+    android:viewportHeight="150">
+
+    <!-- soft glow -->
+    <path
+        android:fillColor="#EAF6E3"
+        android:pathData="M100,72m-62,0a62,62 0,1 1,124 0a62,62 0,1 1,-124 0" />
+
+    <!-- saucer -->
+    <path
+        android:fillColor="#D8F0CE"
+        android:pathData="M100,124m-60,0a60,9 0,1 1,120 0a60,9 0,1 1,-120 0" />
+
+    <!-- leaves -->
+    <path
+        android:fillColor="#8DBB5A"
+        android:pathData="M78,80C66,66 72,52 88,52C92,64 90,74 78,80Z" />
+    <path
+        android:fillColor="#4F7942"
+        android:pathData="M92,78C82,60 94,44 114,48C116,62 108,76 92,78Z" />
+    <path
+        android:fillColor="#648F0B"
+        android:pathData="M104,78C100,58 112,40 130,42C134,58 124,74 104,78Z" />
+
+    <!-- cup handle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M146,88C166,86 166,112 142,112"
+        android:strokeColor="#B5DB98"
+        android:strokeLineCap="round"
+        android:strokeWidth="7" />
+
+    <!-- cup body -->
+    <path
+        android:fillColor="#CDE8B5"
+        android:pathData="M52,84L148,84C148,112 128,128 100,128C72,128 52,112 52,84Z" />
+
+    <!-- rim -->
+    <path
+        android:fillColor="#E8F7D8"
+        android:pathData="M100,84m-48,0a48,8 0,1 1,96 0a48,8 0,1 1,-96 0" />
+
+    <!-- face -->
+    <path
+        android:fillColor="#26351F"
+        android:pathData="M86,100m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+    <path
+        android:fillColor="#26351F"
+        android:pathData="M114,100m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M92,107Q100,115 108,107"
+        android:strokeColor="#26351F"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+    <path
+        android:fillColor="#80F6B9A8"
+        android:pathData="M79,107m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#80F6B9A8"
+        android:pathData="M121,107m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+    <!-- sparkles -->
+    <path
+        android:fillColor="#F2A33A"
+        android:pathData="M34,44L36.5,51.5L44,54L36.5,56.5L34,64L31.5,56.5L24,54L31.5,51.5Z" />
+    <path
+        android:fillColor="#F2A33A"
+        android:pathData="M50,84L51.5,88.5L56,90L51.5,91.5L50,96L48.5,91.5L44,90L48.5,88.5Z" />
+    <path
+        android:fillColor="#B5DB98"
+        android:pathData="M60,26L61.5,30.5L66,32L61.5,33.5L60,38L58.5,33.5L54,32L58.5,30.5Z" />
+
+    <!-- heart -->
+    <path
+        android:fillColor="#E2574C"
+        android:pathData="M160,66C152,60 150,54 154,50C157,47 160,49 160,52C160,49 163,47 166,50C170,54 168,60 160,66Z" />
+</vector>

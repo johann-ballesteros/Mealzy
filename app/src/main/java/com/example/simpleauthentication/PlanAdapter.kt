@@ -1,23 +1,30 @@
 package com.example.simpleauthentication
 
+import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 
 /**
  * Draws meals grouped by Breakfast / Lunch / Dinner / Snacks into [container].
  * manage = true  -> Edit + Delete buttons (Plan page)
  * manage = false -> Consume button (Home page)
+ *
+ * [onItemClick] makes the whole card tappable (used by the Home page).
+ * [highlightId] outlines one meal's card (used when arriving from Home).
  */
 class PlanAdapter(
     private val container: LinearLayout,
     private val manage: Boolean,
     private val onConsume: (Meal) -> Unit = {},
     private val onEdit: (Meal) -> Unit = {},
-    private val onDelete: (Meal) -> Unit = {}
+    private val onDelete: (Meal) -> Unit = {},
+    private val onItemClick: ((Meal) -> Unit)? = null
 ) {
 
     private val types = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
@@ -25,9 +32,16 @@ class PlanAdapter(
         "Breakfast" to "🍳", "Lunch" to "🥗", "Dinner" to "🍲", "Snacks" to "🍎"
     )
 
+    var highlightId: String? = null
+    private val rowsById = HashMap<String, View>()
+
+    /** The card currently drawn for [id], or null if that meal is not in the list. */
+    fun viewFor(id: String): View? = rowsById[id]
+
     /** consumeEnabled = false greys out Consume (e.g. future dates). */
     fun submit(meals: List<Meal>, consumeEnabled: Boolean = true) {
         container.removeAllViews()
+        rowsById.clear()
         val inflater = LayoutInflater.from(container.context)
 
         for (type in types) {
@@ -42,6 +56,7 @@ class PlanAdapter(
                 val row = inflater.inflate(R.layout.item_plan_meal, container, false)
                 bindItem(row, meal, consumeEnabled)
                 container.addView(row)
+                rowsById[meal.id] = row
             }
         }
     }
@@ -56,7 +71,22 @@ class PlanAdapter(
 
         icon.text = FoodIcons.emojiFor(meal.name)
         name.text = meal.name
-        kcal.text = "${"%,d".format(meal.kcal)} kcal"
+
+        val consumedTag =
+            if (manage && meal.status == MealStatus.CONSUMED) " · Consumed ✓" else ""
+        kcal.text = "${"%,d".format(meal.kcal)} kcal$consumedTag"
+
+        if (meal.id == highlightId) {
+            row.setBackgroundResource(R.drawable.bg_option_selected)
+        }
+
+        val clickHandler = onItemClick
+        if (clickHandler != null) {
+            row.isClickable = true
+            row.isFocusable = true
+            row.foreground = selectableForeground(row)
+            row.setOnClickListener { clickHandler(meal) }
+        }
 
         if (manage) {
             consume.visibility = View.GONE
@@ -81,5 +111,11 @@ class PlanAdapter(
                 }
             }
         }
+    }
+
+    private fun selectableForeground(view: View): Drawable? {
+        val tv = TypedValue()
+        view.context.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
+        return ContextCompat.getDrawable(view.context, tv.resourceId)
     }
 }

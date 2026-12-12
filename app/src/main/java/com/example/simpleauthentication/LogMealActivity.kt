@@ -159,6 +159,7 @@ class LogMealActivity : AppCompatActivity() {
     private fun updateDateHeader() {
         val text = selectedDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
         findViewById<TextView>(R.id.tvLogDate).text = "Planning for $text"
+        findViewById<TextView>(R.id.tvRecentTitle).text = "Planned for $text"
     }
 
     // ---------- Meal types ----------
@@ -441,14 +442,11 @@ class LogMealActivity : AppCompatActivity() {
 
     private fun setupPlannedList() {
         planAdapter = PlanAdapter(
+            container = findViewById(R.id.llPlanned),
             manage = true,
             onEdit = { meal -> showEditDialog(meal) },
             onDelete = { meal -> confirmDelete(meal) }
         )
-
-        val rvPlanned = findViewById<RecyclerView>(R.id.rvRecentMeals)
-        rvPlanned.layoutManager = LinearLayoutManager(this)
-        rvPlanned.adapter = planAdapter
     }
 
     private fun refreshPlanned() {

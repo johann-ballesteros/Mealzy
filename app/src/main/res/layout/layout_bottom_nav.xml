@@ -26,7 +26,7 @@
             android:id="@+id/tvNavMealPlan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Meal Plan"
+            android:text="Home"
             android:textColor="#777777"
             android:textSize="12sp" />
 
@@ -51,7 +51,7 @@
             android:id="@+id/tvNavLogMeal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Log Meal"
+            android:text="Plan Meals"
             android:textColor="#777777"
             android:textSize="12sp" />
 

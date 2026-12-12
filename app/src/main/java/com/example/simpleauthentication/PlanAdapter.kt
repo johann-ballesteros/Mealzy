@@ -2,116 +2,84 @@ package com.example.simpleauthentication
 
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
-
-sealed class PlanRow {
-    data class Header(val type: String) : PlanRow()
-    data class Item(val meal: Meal) : PlanRow()
-}
 
 /**
- * Meals grouped by Breakfast / Lunch / Dinner / Snacks.
- * manage = true  -> Edit + Delete buttons (Log a Meal / planning page)
- * manage = false -> Consume button (Meal Plan home page)
+ * Draws meals grouped by Breakfast / Lunch / Dinner / Snacks into [container].
+ * manage = true  -> Edit + Delete buttons (Plan page)
+ * manage = false -> Consume button (Home page)
  */
 class PlanAdapter(
+    private val container: LinearLayout,
     private val manage: Boolean,
     private val onConsume: (Meal) -> Unit = {},
     private val onEdit: (Meal) -> Unit = {},
     private val onDelete: (Meal) -> Unit = {}
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-
-    private companion object {
-        const val TYPE_HEADER = 0
-        const val TYPE_ITEM = 1
-    }
+) {
 
     private val types = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
     private val icons = mapOf(
         "Breakfast" to "🍳", "Lunch" to "🥗", "Dinner" to "🍲", "Snacks" to "🍎"
     )
 
-    private var rows: List<PlanRow> = emptyList()
-    private var consumeEnabled = true
-
     /** consumeEnabled = false greys out Consume (e.g. future dates). */
     fun submit(meals: List<Meal>, consumeEnabled: Boolean = true) {
-        this.consumeEnabled = consumeEnabled
-        val out = ArrayList<PlanRow>()
+        container.removeAllViews()
+        val inflater = LayoutInflater.from(container.context)
+
         for (type in types) {
             val group = meals.filter { it.mealType == type }
             if (group.isEmpty()) continue
-            out.add(PlanRow.Header(type))
-            group.forEach { out.add(PlanRow.Item(it)) }
-        }
-        rows = out
-        notifyDataSetChanged()
-    }
 
-    class HeaderVH(val title: TextView) : RecyclerView.ViewHolder(title)
+            val header = inflater.inflate(R.layout.item_plan_header, container, false) as TextView
+            header.text = "${icons[type].orEmpty()} $type"
+            container.addView(header)
 
-    class ItemVH(view: View) : RecyclerView.ViewHolder(view) {
-        val icon: TextView = view.findViewById(R.id.tvPlanIcon)
-        val name: TextView = view.findViewById(R.id.tvPlanName)
-        val kcal: TextView = view.findViewById(R.id.tvPlanKcal)
-        val consume: Button = view.findViewById(R.id.btnPlanConsume)
-        val edit: ImageButton = view.findViewById(R.id.btnPlanEdit)
-        val delete: ImageButton = view.findViewById(R.id.btnPlanDelete)
-    }
-
-    override fun getItemViewType(position: Int): Int =
-        if (rows[position] is PlanRow.Header) TYPE_HEADER else TYPE_ITEM
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == TYPE_HEADER) {
-            HeaderVH(inflater.inflate(R.layout.item_plan_header, parent, false) as TextView)
-        } else {
-            ItemVH(inflater.inflate(R.layout.item_plan_meal, parent, false))
+            for (meal in group) {
+                val row = inflater.inflate(R.layout.item_plan_meal, container, false)
+                bindItem(row, meal, consumeEnabled)
+                container.addView(row)
+            }
         }
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val row = rows[position]) {
-            is PlanRow.Header ->
-                (holder as HeaderVH).title.text = "${icons[row.type].orEmpty()} ${row.type}"
-            is PlanRow.Item -> bindItem(holder as ItemVH, row.meal)
-        }
-    }
+    private fun bindItem(row: View, meal: Meal, consumeEnabled: Boolean) {
+        val icon = row.findViewById<TextView>(R.id.tvPlanIcon)
+        val name = row.findViewById<TextView>(R.id.tvPlanName)
+        val kcal = row.findViewById<TextView>(R.id.tvPlanKcal)
+        val consume = row.findViewById<Button>(R.id.btnPlanConsume)
+        val edit = row.findViewById<ImageButton>(R.id.btnPlanEdit)
+        val delete = row.findViewById<ImageButton>(R.id.btnPlanDelete)
 
-    private fun bindItem(h: ItemVH, meal: Meal) {
-        h.icon.text = FoodIcons.emojiFor(meal.name)
-        h.name.text = meal.name
-        h.kcal.text = "${"%,d".format(meal.kcal)} kcal"
+        icon.text = FoodIcons.emojiFor(meal.name)
+        name.text = meal.name
+        kcal.text = "${"%,d".format(meal.kcal)} kcal"
 
         if (manage) {
-            h.consume.visibility = View.GONE
-            h.edit.visibility = View.VISIBLE
-            h.delete.visibility = View.VISIBLE
-            h.edit.setOnClickListener { onEdit(meal) }
-            h.delete.setOnClickListener { onDelete(meal) }
+            consume.visibility = View.GONE
+            edit.visibility = View.VISIBLE
+            delete.visibility = View.VISIBLE
+            edit.setOnClickListener { onEdit(meal) }
+            delete.setOnClickListener { onDelete(meal) }
         } else {
-            h.edit.visibility = View.GONE
-            h.delete.visibility = View.GONE
-            h.consume.visibility = View.VISIBLE
+            edit.visibility = View.GONE
+            delete.visibility = View.GONE
+            consume.visibility = View.VISIBLE
 
             if (meal.status == MealStatus.CONSUMED) {
-                h.consume.text = "Consumed ✓"
-                h.consume.isEnabled = false
+                consume.text = "Consumed ✓"
+                consume.isEnabled = false
             } else {
-                h.consume.text = "Consume"
-                h.consume.isEnabled = consumeEnabled
-                h.consume.setOnClickListener {
-                    h.consume.isEnabled = false // blocks double taps right away
+                consume.text = "Consume"
+                consume.isEnabled = consumeEnabled
+                consume.setOnClickListener {
+                    consume.isEnabled = false // blocks double taps right away
                     onConsume(meal)
                 }
             }
         }
     }
-
-    override fun getItemCount(): Int = rows.size
 }

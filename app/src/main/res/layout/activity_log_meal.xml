@@ -346,11 +346,11 @@
                     android:textSize="13sp"
                     android:visibility="gone" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvRecentMeals"
+                <LinearLayout
+                    android:id="@+id/llPlanned"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
+                    android:orientation="vertical" />
 
                 <!-- Popular foods -->
                 <TextView

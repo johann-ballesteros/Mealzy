@@ -68,9 +68,8 @@ class ProfileActivity : AppCompatActivity() {
             startActivity(Intent(this, InformationActivity::class.java))
         }
 
-        // Support
-        findViewById<View>(R.id.btnCustomerService).setOnClickListener {
-            startActivity(Intent(this, CustomerServiceActivity::class.java))
+        findViewById<View>(R.id.btnTerms).setOnClickListener {
+            startActivity(Intent(this, TermsActivity::class.java))
         }
 
         findViewById<View>(R.id.btnLogout).setOnClickListener {

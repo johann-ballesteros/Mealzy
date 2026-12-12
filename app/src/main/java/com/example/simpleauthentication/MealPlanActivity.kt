@@ -1,14 +1,19 @@
 package com.example.simpleauthentication
 
-import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,12 +29,25 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+/** Home dashboard: calorie progress for a day, plus that day's meals with Consume buttons. */
 class MealPlanActivity : AppCompatActivity() {
 
     private val numberFormat = NumberFormat.getIntegerInstance(Locale.US)
     private val fullDateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
     private val shortDateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
     private val shortDateYearFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
+
+    private val mealTypes = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
+
+    private val quotes = listOf(
+        "Small steps every day add up to big results.",
+        "Progress, not perfection.",
+        "Eat well, feel well, live well.",
+        "Consistency beats intensity.",
+        "Today's choices are tomorrow's energy.",
+        "You don't have to be perfect, just keep going.",
+        "Nourish your body, it's doing a lot for you."
+    )
 
     private var selectedDate: LocalDate = LocalDate.now()
 
@@ -42,16 +60,9 @@ class MealPlanActivity : AppCompatActivity() {
     private lateinit var tvRemainingLabel: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvMealCount: TextView
+    private lateinit var tvPlanEmpty: TextView
     private lateinit var progressCalories: ProgressBar
-
-    private lateinit var tvBreakfastMeal: TextView
-    private lateinit var tvBreakfastCalories: TextView
-    private lateinit var tvLunchMeal: TextView
-    private lateinit var tvLunchCalories: TextView
-    private lateinit var tvDinnerMeal: TextView
-    private lateinit var tvDinnerCalories: TextView
-    private lateinit var tvSnacksMeal: TextView
-    private lateinit var tvSnacksCalories: TextView
+    private lateinit var planAdapter: PlanAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,12 +82,18 @@ class MealPlanActivity : AppCompatActivity() {
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             ?.let { selectedDate = it }
 
+        findViewById<TextView>(R.id.tvQuote).text =
+            quotes[LocalDate.now().dayOfYear % quotes.size]
+
+        planAdapter = PlanAdapter(
+            container = findViewById(R.id.llPlan),
+            manage = false,
+            onConsume = { meal -> consume(meal) }
+        )
+
         setupDateNavigator()
 
-        findViewById<Button>(R.id.btnAddBreakfast).setOnClickListener { openLogMeal("Breakfast") }
-        findViewById<Button>(R.id.btnAddLunch).setOnClickListener { openLogMeal("Lunch") }
-        findViewById<Button>(R.id.btnAddDinner).setOnClickListener { openLogMeal("Dinner") }
-        findViewById<Button>(R.id.btnAddSnacks).setOnClickListener { openLogMeal("Snacks") }
+        findViewById<Button>(R.id.btnAddUnplanned).setOnClickListener { showUnplannedDialog() }
 
         BottomNav.setup(this, BottomNav.Tab.MEAL_PLAN)
     }
@@ -96,16 +113,8 @@ class MealPlanActivity : AppCompatActivity() {
         tvRemainingLabel = findViewById(R.id.tvRemainingLabel)
         tvStatus = findViewById(R.id.tvStatus)
         tvMealCount = findViewById(R.id.tvMealCount)
+        tvPlanEmpty = findViewById(R.id.tvPlanEmpty)
         progressCalories = findViewById(R.id.progressCalories)
-
-        tvBreakfastMeal = findViewById(R.id.tvBreakfastMeal)
-        tvBreakfastCalories = findViewById(R.id.tvBreakfastCalories)
-        tvLunchMeal = findViewById(R.id.tvLunchMeal)
-        tvLunchCalories = findViewById(R.id.tvLunchCalories)
-        tvDinnerMeal = findViewById(R.id.tvDinnerMeal)
-        tvDinnerCalories = findViewById(R.id.tvDinnerCalories)
-        tvSnacksMeal = findViewById(R.id.tvSnacksMeal)
-        tvSnacksCalories = findViewById(R.id.tvSnacksCalories)
     }
 
     // ---------- Date navigator ----------
@@ -149,15 +158,6 @@ class MealPlanActivity : AppCompatActivity() {
         txtCurrentDate.text = selectedDate.format(fullDateFormatter)
     }
 
-    // ---------- Navigation to Log Meal ----------
-
-    private fun openLogMeal(mealType: String) {
-        val intent = Intent(this, LogMealActivity::class.java)
-        intent.putExtra("mealType", mealType)
-        intent.putExtra("date", selectedDate.toString()) // yyyy-MM-dd
-        startActivity(intent)
-    }
-
     // ---------- Data ----------
 
     private fun refresh() {
@@ -199,26 +199,15 @@ class MealPlanActivity : AppCompatActivity() {
     }
 
     private fun render(goal: Int, meals: List<Meal>) {
-        fun slot(type: String, nameView: TextView, kcalView: TextView) {
-            val items = meals.filter { it.mealType == type }
-            nameView.text =
-                if (items.isEmpty()) "No meal selected"
-                else items
-                    .groupBy { it.name } // keeps first-seen order
-                    .entries
-                    .joinToString(", ") { (name, group) ->
-                        if (group.size > 1) "$name ×${group.size}" else name
-                    }
-            kcalView.text = "${fmt(items.sumOf { it.kcal })} kcal"
-        }
-
-        slot("Breakfast", tvBreakfastMeal, tvBreakfastCalories)
-        slot("Lunch", tvLunchMeal, tvLunchCalories)
-        slot("Dinner", tvDinnerMeal, tvDinnerCalories)
-        slot("Snacks", tvSnacksMeal, tvSnacksCalories)
-
-        val consumed = meals.sumOf { it.kcal }
+        // Only consumed meals count. Planned meals (today or future) never do.
+        val consumedMeals = meals.filter { it.status == MealStatus.CONSUMED }
+        val consumed = consumedMeals.sumOf { it.kcal }
         val remaining = goal - consumed
+
+        // Consume is only allowed for today and past days, never for future plans.
+        val canConsume = !selectedDate.isAfter(LocalDate.now())
+        planAdapter.submit(meals, canConsume)
+        tvPlanEmpty.visibility = if (meals.isEmpty()) View.VISIBLE else View.GONE
 
         txtCalorieGoal.text = "${fmt(goal)} kcal"
         txtTotalCalories.text = fmt(consumed)
@@ -229,11 +218,108 @@ class MealPlanActivity : AppCompatActivity() {
         progressCalories.progress = minOf(consumed, goal).coerceAtLeast(0)
 
         tvStatus.text = when {
-            meals.isEmpty() -> "Nothing logged yet"
+            consumedMeals.isEmpty() -> "Nothing eaten yet"
             remaining < 0 -> "You're over your goal by ${fmt(-remaining)} kcal"
             else -> "${(consumed * 100f / goal.coerceAtLeast(1)).roundToInt()}% of your daily goal"
         }
-        tvMealCount.text = if (meals.size == 1) "1 item logged" else "${meals.size} items logged"
+        tvMealCount.text = "${consumedMeals.size} of ${meals.size} consumed"
+    }
+
+    // ---------- Consume a planned meal ----------
+
+    private fun consume(meal: Meal) {
+        MealRepository.consumeMeal(meal.id) { result ->
+            result.onSuccess { changed ->
+                Toast.makeText(
+                    this,
+                    if (changed) "Consumed ${meal.name}" else "Already consumed",
+                    Toast.LENGTH_SHORT
+                ).show()
+                refresh()
+            }.onFailure { e ->
+                Toast.makeText(this, "Unable to update meal: ${e.message}", Toast.LENGTH_LONG).show()
+                refresh() // re-enables the button
+            }
+        }
+    }
+
+    // ---------- Add unplanned meal (saved as consumed, plan untouched) ----------
+
+    private fun showUnplannedDialog() {
+        if (selectedDate.isAfter(LocalDate.now())) {
+            Toast.makeText(
+                this,
+                "You can't log eaten food for a future date",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val layout = LinearLayout(this)
+        layout.orientation = LinearLayout.VERTICAL
+        layout.setPadding(50, 20, 50, 0)
+
+        val etName = EditText(this)
+        etName.hint = "Food name"
+        etName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        etName.setSingleLine()
+
+        val spType = Spinner(this)
+        spType.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            mealTypes
+        )
+
+        val etKcal = EditText(this)
+        etKcal.hint = "Calories (kcal)"
+        etKcal.inputType = InputType.TYPE_CLASS_NUMBER
+        etKcal.setSingleLine()
+
+        layout.addView(etName)
+        layout.addView(spType)
+        layout.addView(etKcal)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Add unplanned meal")
+            .setView(layout)
+            .setPositiveButton("Add", null) // overridden below so invalid input keeps it open
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = etName.text.toString().trim()
+                val kcal = etKcal.text.toString().trim().toIntOrNull()
+                val type = spType.selectedItem.toString()
+
+                when {
+                    name.isEmpty() ->
+                        Toast.makeText(this, "Please enter a food name", Toast.LENGTH_SHORT).show()
+                    kcal == null || kcal <= 0 ->
+                        Toast.makeText(this, "Calories must be greater than 0", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        val meal = Meal(
+                            date = selectedDate.toString(),
+                            mealType = type,
+                            name = name,
+                            kcal = kcal,
+                            status = MealStatus.CONSUMED
+                        )
+                        MealRepository.addMeal(meal) { result ->
+                            result.onSuccess {
+                                Toast.makeText(this, "Added $name to $type", Toast.LENGTH_SHORT).show()
+                                refresh()
+                            }.onFailure { e ->
+                                Toast.makeText(this, "Unable to add meal: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        dialog.dismiss()
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun fmt(value: Int): String = numberFormat.format(value)

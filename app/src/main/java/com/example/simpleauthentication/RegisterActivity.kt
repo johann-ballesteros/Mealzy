@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -38,6 +39,8 @@ class RegisterActivity : AppCompatActivity() {
 
         val btnRegister = findViewById<Button>(R.id.btnRegister)
         val tvLogin = findViewById<TextView>(R.id.tvLogin)
+        val cbTerms = findViewById<CheckBox>(R.id.cbTerms)
+        val tvTermsLink = findViewById<TextView>(R.id.tvTermsLink)
 
         btnRegister.setOnClickListener {
 
@@ -61,6 +64,9 @@ class RegisterActivity : AppCompatActivity() {
 
             } else if (password.length < 6) {
                 Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+
+            } else if (!cbTerms.isChecked) {
+                Toast.makeText(this, "Please accept the Terms of Service", Toast.LENGTH_SHORT).show()
 
             } else {
                 btnRegister.isEnabled = false
@@ -128,6 +134,10 @@ class RegisterActivity : AppCompatActivity() {
                         }
                     }
             }
+        }
+
+        tvTermsLink.setOnClickListener {
+            startActivity(Intent(this, TermsActivity::class.java))
         }
 
         tvLogin.setOnClickListener {

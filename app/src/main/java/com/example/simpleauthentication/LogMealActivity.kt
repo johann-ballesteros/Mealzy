@@ -1,17 +1,13 @@
 package com.example.simpleauthentication
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.InputType
-import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -33,15 +29,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.progressindicator.LinearProgressIndicator
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import com.google.android.material.datepicker.MaterialDatePicker
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Meal PLANNING page: choose a date, then add / edit / delete planned meals for it. */
 class LogMealActivity : AppCompatActivity() {
 
     private enum class QuantityMode { SERVINGS, GRAMS }
@@ -56,26 +52,20 @@ class LogMealActivity : AppCompatActivity() {
     private val mealTypes = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
 
     private lateinit var selectedType: String
-    private lateinit var selectedDate: String // yyyy-MM-dd
+    private var selectedDate: LocalDate = LocalDate.now()
 
     private lateinit var typeTiles: Map<String, TypeTile>
     private lateinit var foodAdapter: FoodAdapter
-    private lateinit var mealAdapter: MealAdapter
+    private lateinit var planAdapter: PlanAdapter
 
     // Search + live suggestions
     private lateinit var etSearchFood: EditText
     private lateinit var suggestionAdapter: SuggestionAdapter
     private lateinit var rvSuggestions: RecyclerView
     private lateinit var tvRecentEmpty: TextView
-    private lateinit var pbOnlineSearch: LinearProgressIndicator
-    private lateinit var tvOnlineStatus: TextView
     private val handler = Handler(Looper.getMainLooper())
     private var suggestRunnable: Runnable? = null
     private var suggestToken = 0
-
-    // True while an Enter / search-key search is running (it owns the bar and status).
-    private var fullSearching = false
-    private var noInternetDialog: AlertDialog? = null
 
     private var quantitySheet: BottomSheetDialog? = null
 
@@ -106,34 +96,70 @@ class LogMealActivity : AppCompatActivity() {
 
         selectedType = intent.getStringExtra("mealType")
             ?.takeIf { it in mealTypes } ?: "Breakfast"
-        selectedDate = intent.getStringExtra("date")
-            ?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
-            ?: LocalDate.now().toString()
-
-        findViewById<TextView>(R.id.tvLogDate).text =
-            "Logging for " + LocalDate.parse(selectedDate)
-                .format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
+        intent.getStringExtra("date")
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.let { selectedDate = it }
 
         etSearchFood = findViewById(R.id.etSearchFood)
         tvRecentEmpty = findViewById(R.id.tvRecentEmpty)
-        pbOnlineSearch = findViewById(R.id.pbOnlineSearch)
-        tvOnlineStatus = findViewById(R.id.tvOnlineStatus)
 
         setupCategories()
         setupFoodList()
         setupSuggestions()
-        setupRecentMeals()
+        setupPlannedList()
+        setupDateNavigator()
         setupCustomFood()
         BottomNav.setup(this, BottomNav.Tab.LOG_MEAL)
 
-        refreshRecent()
+        updateDateHeader()
+        refreshPlanned()
     }
 
     override fun onDestroy() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         quantitySheet?.dismiss()
-        noInternetDialog?.dismiss()
         super.onDestroy()
+    }
+
+    // ---------- Date selector ----------
+
+    private fun setupDateNavigator() {
+        findViewById<View>(R.id.btnLogPrevDay).setOnClickListener {
+            selectedDate = selectedDate.minusDays(1)
+            onDateChanged()
+        }
+        findViewById<View>(R.id.btnLogNextDay).setOnClickListener {
+            selectedDate = selectedDate.plusDays(1)
+            onDateChanged()
+        }
+        findViewById<View>(R.id.tvLogDate).setOnClickListener { showDatePicker() }
+    }
+
+    private fun showDatePicker() {
+        // MaterialDatePicker works in UTC milliseconds.
+        val initial = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Select date")
+            .setSelection(initial)
+            .build()
+
+        picker.addOnPositiveButtonClickListener { millis ->
+            selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            onDateChanged()
+        }
+        picker.show(supportFragmentManager, "planDatePicker")
+    }
+
+    private fun onDateChanged() {
+        updateDateHeader()
+        refreshPlanned()
+    }
+
+    private fun updateDateHeader() {
+        val text = selectedDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH))
+        findViewById<TextView>(R.id.tvLogDate).text = "Planning for $text"
+        findViewById<TextView>(R.id.tvRecentTitle).text = "Planned for $text"
     }
 
     // ---------- Meal types ----------
@@ -198,12 +224,11 @@ class LogMealActivity : AppCompatActivity() {
         foodAdapter.submit(FoodRepository.search(""))
     }
 
-    // ---------- Live suggestions (typing) and full search (Enter) ----------
+    // ---------- Live suggestions (local now, USDA after a short pause) ----------
 
     private fun setupSuggestions() {
         suggestionAdapter = SuggestionAdapter { s ->
             hideSuggestions()
-            hideStatus()
             hideKeyboard()
             showQuantitySheet(
                 s.food,
@@ -215,17 +240,9 @@ class LogMealActivity : AppCompatActivity() {
         rvSuggestions.layoutManager = LinearLayoutManager(this)
         rvSuggestions.adapter = suggestionAdapter
 
-        // Enter on the on-screen keyboard (search / done / go) or a hardware keyboard.
-        etSearchFood.setOnEditorActionListener { _, actionId, event ->
-            val isEnterKey = event != null &&
-                    event.keyCode == KeyEvent.KEYCODE_ENTER &&
-                    event.action == KeyEvent.ACTION_DOWN
-            val isImeAction = actionId == EditorInfo.IME_ACTION_SEARCH ||
-                    actionId == EditorInfo.IME_ACTION_DONE ||
-                    actionId == EditorInfo.IME_ACTION_GO
-
-            if (isImeAction || isEnterKey) {
-                searchOnline()
+        etSearchFood.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard()
                 true
             } else {
                 false
@@ -238,116 +255,36 @@ class LogMealActivity : AppCompatActivity() {
             // Popular Foods list keeps filtering as you type.
             foodAdapter.submit(FoodRepository.search(query))
 
-            // Typing cancels any pending lookup and any running full search.
+            // Cancel any pending online lookup and invalidate in-flight ones.
             suggestRunnable?.let { handler.removeCallbacks(it) }
             val token = ++suggestToken
-            fullSearching = false
 
             if (query.length < 2) {
                 hideSuggestions()
-                hideStatus()
                 return@doAfterTextChanged
             }
 
             val local = FoodRepository.search(query).take(4).map { Suggestion(it, false) }
             showSuggestions(local)
 
-            // Offline: say so inline (no popup while typing).
-            if (!NetworkUtils.isOnline(this)) {
-                pbOnlineSearch.visibility = View.GONE
-                showStatus("You're offline. Showing local foods only.")
-                return@doAfterTextChanged
-            }
-
-            // Online: show activity right away, fetch after a short pause.
-            pbOnlineSearch.visibility = View.VISIBLE
-            showStatus("Searching online for \"$query\"…")
-
-            val run = Runnable {
-                FoodApiRepository.search(
-                    query = query,
-                    pageSize = 6,
-                    onResult = { items ->
-                        if (token == suggestToken && !isFinishing && !isDestroyed) {
-                            showSuggestions(local + items.take(5).map { Suggestion(it, true) })
-                            pbOnlineSearch.visibility = View.GONE
-                            showStatus(
-                                if (items.isEmpty()) "No online suggestions for \"$query\"."
-                                else "Online suggestions added. Press Enter for the full list."
-                            )
-                        }
-                    },
-                    onError = { e ->
-                        if (token == suggestToken && !isFinishing && !isDestroyed) {
-                            pbOnlineSearch.visibility = View.GONE
-                            showStatus("Online suggestions unavailable: ${e.message ?: "unknown error"}")
-                        }
-                    }
-                )
-            }
-            suggestRunnable = run
-            handler.postDelayed(run, 350)
-        }
-    }
-
-    /** Full USDA search (15 results) with loading bar and the no-internet dialog. */
-    private fun searchOnline() {
-        if (fullSearching) return // already running
-
-        val query = etSearchFood.text.toString().trim()
-        if (query.length < 2) {
-            Toast.makeText(this, "Type at least 2 characters to search online", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        hideSuggestions() // cancels pending typing lookups and bumps the token
-        hideKeyboard()
-
-        val local = FoodRepository.search(query).take(4).map { Suggestion(it, false) }
-        showSuggestions(local)
-
-        if (!NetworkUtils.isOnline(this)) {
-            pbOnlineSearch.visibility = View.GONE
-            showStatus("You're offline. Showing local foods only.")
-            showNoInternetDialog("Turn on Wi-Fi or mobile data to search online foods.")
-            return
-        }
-
-        val token = suggestToken
-        fullSearching = true
-        pbOnlineSearch.visibility = View.VISIBLE
-        showStatus("Searching USDA database for \"$query\"…")
-
-        FoodApiRepository.search(
-            query = query,
-            pageSize = 15,
-            onResult = { items ->
-                if (token == suggestToken && !isFinishing && !isDestroyed) {
-                    fullSearching = false
-                    pbOnlineSearch.visibility = View.GONE
-                    showSuggestions(local + items.map { Suggestion(it, true) })
-                    showStatus(
-                        if (items.isEmpty()) "No online results for \"$query\". Try another word."
-                        else "Online results for \"$query\" (calories per 100 g)"
+            // Online suggestions are best-effort: skip silently when offline or on error.
+            if (query.length >= 3 && NetworkUtils.isOnline(this)) {
+                val run = Runnable {
+                    FoodApiRepository.search(
+                        query = query,
+                        pageSize = 6,
+                        onResult = { items ->
+                            if (token == suggestToken && !isFinishing && !isDestroyed) {
+                                showSuggestions(local + items.take(5).map { Suggestion(it, true) })
+                            }
+                        },
+                        onError = { /* ignore: suggestions are optional */ }
                     )
                 }
-            },
-            onError = { e ->
-                if (token == suggestToken && !isFinishing && !isDestroyed) {
-                    fullSearching = false
-                    pbOnlineSearch.visibility = View.GONE
-                    if (e is UnknownHostException || e is ConnectException || e is SocketTimeoutException) {
-                        showStatus("Couldn't reach the food database.")
-                        showNoInternetDialog(
-                            "We couldn't reach the food database. " +
-                                    "Check that Wi-Fi or mobile data is on, then try again."
-                        )
-                    } else {
-                        showStatus("Online search failed: ${e.message ?: "unknown error"}")
-                    }
-                }
+                suggestRunnable = run
+                handler.postDelayed(run, 400)
             }
-        )
+        }
     }
 
     private fun showSuggestions(list: List<Suggestion>) {
@@ -358,49 +295,12 @@ class LogMealActivity : AppCompatActivity() {
     private fun hideSuggestions() {
         suggestRunnable?.let { handler.removeCallbacks(it) }
         suggestToken++
-        fullSearching = false
         rvSuggestions.visibility = View.GONE
-    }
-
-    private fun showStatus(message: String) {
-        tvOnlineStatus.text = message
-        tvOnlineStatus.visibility = View.VISIBLE
-    }
-
-    private fun hideStatus() {
-        pbOnlineSearch.visibility = View.GONE
-        tvOnlineStatus.visibility = View.GONE
     }
 
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(etSearchFood.windowToken, 0)
-    }
-
-    // ---------- No internet dialog ----------
-
-    private fun showNoInternetDialog(message: String) {
-        if (isFinishing || isDestroyed) return
-        if (noInternetDialog?.isShowing == true) return
-
-        noInternetDialog = AlertDialog.Builder(this)
-            .setTitle("No internet connection")
-            .setMessage("$message\n\nYour Popular Foods list still works without internet.")
-            .setPositiveButton("Open settings") { _, _ -> openConnectivitySettings() }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun openConnectivitySettings() {
-        try {
-            startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
-        } catch (e: ActivityNotFoundException) {
-            try {
-                startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
-            } catch (e2: ActivityNotFoundException) {
-                Toast.makeText(this, "Please turn on Wi-Fi or mobile data", Toast.LENGTH_LONG).show()
-            }
-        }
     }
 
     // ---------- Quantity bottom sheet (grams / servings with live kcal) ----------
@@ -433,7 +333,7 @@ class LogMealActivity : AppCompatActivity() {
         val tvBreakdown = view.findViewById<TextView>(R.id.tvQtyBreakdown)
         val btnAdd = view.findViewById<Button>(R.id.btnQtyAdd)
 
-        tvTitle.text = "Add to $selectedType"
+        tvTitle.text = "Plan for $selectedType"
         tvFood.text = displayName
         tvBase.text = if (grams) "${food.kcal} kcal per 100 g" else "${food.kcal} kcal per serving"
         tvAmountLabel.text = if (grams) "Amount (grams)" else "Servings"
@@ -514,7 +414,7 @@ class LogMealActivity : AppCompatActivity() {
                 if (amount == 1.0) food.name else "${food.name} × ${formatQty(amount)}"
             }
 
-            logMeal(name, kcal)
+            planMeal(name, kcal)
             sheet.dismiss()
         }
 
@@ -538,25 +438,28 @@ class LogMealActivity : AppCompatActivity() {
     private fun formatQty(value: Double): String =
         String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
 
-    // ---------- Logged on this day (recent 5, newest on top) ----------
+    // ---------- Planned meals for the selected date ----------
 
-    private fun setupRecentMeals() {
-        mealAdapter = MealAdapter { meal -> deleteMeal(meal) }
-
-        val rvRecent = findViewById<RecyclerView>(R.id.rvRecentMeals)
-        rvRecent.layoutManager = LinearLayoutManager(this)
-        rvRecent.adapter = mealAdapter
+    private fun setupPlannedList() {
+        planAdapter = PlanAdapter(
+            container = findViewById(R.id.llPlanned),
+            manage = true,
+            onEdit = { meal -> showEditDialog(meal) },
+            onDelete = { meal -> confirmDelete(meal) }
+        )
     }
 
-    private fun refreshRecent() {
+    private fun refreshPlanned() {
+        val requestedDate = selectedDate
         MealRepository.getMealsForDate(
-            date = selectedDate,
-            // Repository returns oldest first; reverse so the newest (including a
-            // food you just logged again) is on top, then keep the latest 5.
+            date = requestedDate.toString(),
             onResult = { meals ->
-                val recent = meals.reversed().take(5)
-                mealAdapter.submit(recent)
-                tvRecentEmpty.visibility = if (recent.isEmpty()) View.VISIBLE else View.GONE
+                // Ignore stale responses if the user already switched days.
+                if (requestedDate == selectedDate) {
+                    val planned = meals.filter { it.status == MealStatus.PLANNED }
+                    planAdapter.submit(planned)
+                    tvRecentEmpty.visibility = if (planned.isEmpty()) View.VISIBLE else View.GONE
+                }
             },
             onError = { e ->
                 Toast.makeText(this, "Unable to load meals: ${e.message}", Toast.LENGTH_LONG).show()
@@ -564,37 +467,101 @@ class LogMealActivity : AppCompatActivity() {
         )
     }
 
+    private fun confirmDelete(meal: Meal) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete planned meal?")
+            .setMessage(meal.name)
+            .setPositiveButton("Delete") { _, _ -> deleteMeal(meal) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun deleteMeal(meal: Meal) {
         MealRepository.deleteMeal(meal.id) { result ->
             result.onSuccess {
                 Toast.makeText(this, "Meal deleted", Toast.LENGTH_SHORT).show()
-                refreshRecent()
+                refreshPlanned()
             }.onFailure { e ->
                 Toast.makeText(this, "Delete failed: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
 
-    // ---------- Logging ----------
+    private fun showEditDialog(meal: Meal) {
+        val layout = LinearLayout(this)
+        layout.orientation = LinearLayout.VERTICAL
+        layout.setPadding(50, 20, 50, 0)
 
-    private fun logMeal(name: String, kcal: Int) {
+        val etName = EditText(this)
+        etName.hint = "Food name"
+        etName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        etName.setSingleLine()
+        etName.setText(meal.name)
+
+        val etKcal = EditText(this)
+        etKcal.hint = "Calories (kcal)"
+        etKcal.inputType = InputType.TYPE_CLASS_NUMBER
+        etKcal.setSingleLine()
+        etKcal.setText(meal.kcal.toString())
+
+        layout.addView(etName)
+        layout.addView(etKcal)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Edit planned meal")
+            .setView(layout)
+            .setPositiveButton("Save", null) // overridden below so invalid input keeps it open
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = etName.text.toString().trim()
+                val kcal = etKcal.text.toString().trim().toIntOrNull()
+
+                when {
+                    name.isEmpty() ->
+                        Toast.makeText(this, "Please enter a food name", Toast.LENGTH_SHORT).show()
+                    kcal == null || kcal <= 0 ->
+                        Toast.makeText(this, "Calories must be greater than 0", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        MealRepository.updateMeal(meal.id, name, kcal) { result ->
+                            result.onSuccess {
+                                Toast.makeText(this, "Meal updated", Toast.LENGTH_SHORT).show()
+                                refreshPlanned()
+                                dialog.dismiss()
+                            }.onFailure { e ->
+                                Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    // ---------- Planning (saves with status = planned) ----------
+
+    private fun planMeal(name: String, kcal: Int) {
         if (isSaving) return // ignore taps while a save is in flight
         isSaving = true
 
         val meal = Meal(
-            date = selectedDate,
+            date = selectedDate.toString(),
             mealType = selectedType,
             name = name,
-            kcal = kcal
+            kcal = kcal,
+            status = MealStatus.PLANNED
         )
 
         MealRepository.addMeal(meal) { result ->
             isSaving = false
             result.onSuccess {
-                Toast.makeText(this, "Added $name to $selectedType", Toast.LENGTH_SHORT).show()
-                refreshRecent()
+                Toast.makeText(this, "Planned $name for $selectedType", Toast.LENGTH_SHORT).show()
+                refreshPlanned()
             }.onFailure { e ->
-                Toast.makeText(this, "Unable to log meal: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Unable to plan meal: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -643,7 +610,7 @@ class LogMealActivity : AppCompatActivity() {
                     kcal == null || kcal <= 0 ->
                         Toast.makeText(this, "Calories must be greater than 0", Toast.LENGTH_SHORT).show()
                     else -> {
-                        logMeal(name, kcal)
+                        planMeal(name, kcal)
                         dialog.dismiss()
                     }
                 }

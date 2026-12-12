@@ -70,6 +70,7 @@ class HistoryActivity : AppCompatActivity() {
                         val days = snapshot.documents
                             .mapNotNull { d ->
                                 val date = d.getString("date") ?: return@mapNotNull null
+                                if (d.getString("status") == "planned") return@mapNotNull null
                                 date to ((d.get("kcal") as? Number)?.toInt() ?: 0)
                             }
                             .groupBy({ it.first }, { it.second })

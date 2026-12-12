@@ -47,19 +47,55 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
-                        android:text="Log a meal"
+                        android:text="Plan your meals"
                         android:textColor="@color/white"
                         android:textSize="30sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tvLogDate"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Logging for today"
-                        android:textColor="@color/mealzy_lime"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="9dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:background="@drawable/bg_login_button">
+
+                        <ImageButton
+                            android:id="@+id/btnLogPrevDay"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Previous day"
+                            android:src="@drawable/ic_chevron_left"
+                            app:tint="@color/mealzy_lime" />
+
+                        <TextView
+                            android:id="@+id/tvLogDate"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+                            android:drawablePadding="8dp"
+                            android:drawableTint="@color/mealzy_lime"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:padding="8dp"
+                            android:text="Planning for today"
+                            android:textColor="@color/mealzy_lime"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/btnLogNextDay"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Next day"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/mealzy_lime" />
+                    </LinearLayout>
 
                     <!-- Search pill -->
                     <LinearLayout
@@ -318,7 +354,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
                     android:layout_marginBottom="10dp"
-                    android:text="Logged on this day (recent 5)"
+                    android:text="Planned for this day"
                     android:textColor="@color/mealzy_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -328,16 +364,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="6dp"
-                    android:text="Nothing logged on this day yet."
+                    android:text="No meals planned for this day yet. Pick a food below and tap + to plan it."
                     android:textColor="@color/mealzy_muted_light"
                     android:textSize="13sp"
                     android:visibility="gone" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvRecentMeals"
+                <LinearLayout
+                    android:id="@+id/llPlanned"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
+                    android:orientation="vertical" />
 
                 <!-- Popular foods -->
                 <TextView

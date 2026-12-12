@@ -46,7 +46,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:id="@+id/svInfos"
+<!--        android:id="@+id/svInfos"-->
         android:layout_weight="1"
         android:fillViewport="true"
         android:scrollbars="none">
@@ -521,6 +521,19 @@
                                 android:id="@+id/llPaceSection"
                                 android:layout_marginTop="22dp">
 
+                                <!-- Live message: what this pace gives, or why the floor applies -->
+                                <TextView
+                                    android:id="@+id/tvPaceFeedback"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="10dp"
+                                    android:background="@drawable/bg_card_mint"
+                                    android:padding="12dp"
+                                    android:textColor="@color/mealzy_text"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone" />
+
                                 <TextView
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -536,6 +549,41 @@
                                     android:id="@+id/llPaceOptions">
 
                                 </LinearLayout>
+
+                                <!-- Custom pace input (shown when "Custom pace" is picked) -->
+                                <LinearLayout
+                                    android:id="@+id/llCustomPace"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="10dp"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Your pace (kg per week)"
+                                        android:textColor="@color/mealzy_text"
+                                        android:textSize="13sp"
+                                        android:textStyle="bold" />
+
+                                    <EditText
+                                        android:id="@+id/etCustomPace"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="52dp"
+                                        android:layout_marginTop="6dp"
+                                        android:background="@drawable/bg_field"
+                                        android:hint="e.g. 0.4"
+                                        android:inputType="numberDecimal"
+                                        android:paddingStart="16dp"
+                                        android:paddingEnd="16dp"
+                                        android:singleLine="true"
+                                        android:textColor="@color/mealzy_text"
+                                        android:textColorHint="@color/mealzy_muted_light"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
                                 <TextView
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -726,7 +774,7 @@
                                 android:textColor="#7A5B00"
                                 android:id="@+id/tvSumNote"
                                 android:layout_marginTop="12dp"
-                                android:background="#FFF3CD"
+                                android:background="@drawable/bg_warning"
                                 android:padding="12dp"
                                 android:visibility="gone" />
                         </LinearLayout>

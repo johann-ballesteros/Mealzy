@@ -1,10 +1,12 @@
 package com.example.simpleauthentication
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.NumberPicker
@@ -16,11 +18,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class InfosActivity : AppCompatActivity() {
@@ -33,9 +37,9 @@ class InfosActivity : AppCompatActivity() {
         const val STEP_SUMMARY = 5
 
         // Also the values saved to Firestore as goalType
-        const val GOAL_LOSE = "Lose Weight"
-        const val GOAL_MAINTAIN = "Maintain Weight"
-        const val GOAL_GAIN = "Gain Weight"
+        const val GOAL_LOSE = CalorieCalculator.GOAL_LOSE
+        const val GOAL_MAINTAIN = CalorieCalculator.GOAL_MAINTAIN
+        const val GOAL_GAIN = CalorieCalculator.GOAL_GAIN
 
         const val AGE_MIN = 10
         const val AGE_MAX = 100
@@ -44,9 +48,9 @@ class InfosActivity : AppCompatActivity() {
         const val WEIGHT_MIN = 30.0
         const val WEIGHT_MAX = 250.0
         const val WEIGHT_STEP = 0.5
-
-        const val KCAL_PER_KG_WEEK = 1100.0 // same constant CalorieCalculator uses
     }
+
+    private enum class Tone { INFO, WARNING, ERROR }
 
     private data class Plan(
         val gender: String,
@@ -54,7 +58,8 @@ class InfosActivity : AppCompatActivity() {
         val height: Double,
         val weight: Double,
         val goalType: String,
-        val speed: Double,
+        val speed: Double,           // pace the user selected
+        val effectiveSpeed: Double,  // pace actually achieved (differs when the floor applied)
         val activity: String,
         val maintenance: Double,
         val result: DailyGoalResult
@@ -79,6 +84,10 @@ class InfosActivity : AppCompatActivity() {
     private var activityLevel: String? = null
     private var goalType: String? = null
     private var pace: Double = 0.5
+    private var paceIsCustom = false
+
+    // Set while the chosen pace is under the calorie floor; the Next button then offers this pace.
+    private var safePaceOffer: Double? = null
 
     private var step = STEP_GENDER
 
@@ -108,6 +117,9 @@ class InfosActivity : AppCompatActivity() {
     private lateinit var cardGain: View
     private lateinit var llPaceSection: View
     private lateinit var tvMaintainHint: View
+    private lateinit var llCustomPace: View
+    private lateinit var etCustomPace: EditText
+    private lateinit var tvPaceFeedback: TextView
 
     private lateinit var tvSumGoal: TextView
     private lateinit var tvSumWeight: TextView
@@ -177,6 +189,9 @@ class InfosActivity : AppCompatActivity() {
         cardGain = findViewById(R.id.cardGain)
         llPaceSection = findViewById(R.id.llPaceSection)
         tvMaintainHint = findViewById(R.id.tvMaintainHint)
+        llCustomPace = findViewById(R.id.llCustomPace)
+        etCustomPace = findViewById(R.id.etCustomPace)
+        tvPaceFeedback = findViewById(R.id.tvPaceFeedback)
 
         tvSumGoal = findViewById(R.id.tvSumGoal)
         tvSumWeight = findViewById(R.id.tvSumWeight)
@@ -260,13 +275,38 @@ class InfosActivity : AppCompatActivity() {
         cardMaintain.setOnClickListener { goalType = GOAL_MAINTAIN; renderGoal() }
         cardGain.setOnClickListener { goalType = GOAL_GAIN; renderGoal() }
 
-        paceRows = addOptionRows(
-            findViewById(R.id.llPaceOptions),
-            paceValues.map { Triple("${formatNum(it)} kg per week", null as String?, null as String?) }
-        ) { index ->
-            pace = paceValues[index]
+        // Four quick picks, then a "Custom pace" row at index paceValues.size.
+        val items = paceValues.map {
+            Triple<String, String?, String?>("${formatNum(it)} kg per week", null, null)
+        } + Triple<String, String?, String?>(
+            "Custom pace",
+            null,
+            "Choose your own, ${formatNum(CalorieCalculator.PACE_MIN)} to " +
+                    "${formatNum(CalorieCalculator.PACE_MAX)} kg per week"
+        )
+
+        paceRows = addOptionRows(findViewById(R.id.llPaceOptions), items) { index ->
+            if (index < paceValues.size) {
+                paceIsCustom = false
+                pace = paceValues[index]
+            } else {
+                paceIsCustom = true
+                if (etCustomPace.text.isNullOrEmpty()) {
+                    etCustomPace.setText(formatNum(pace)) // start from the current pace
+                } else {
+                    customPaceValue()?.let { pace = it }
+                }
+            }
             renderPace()
         }
+
+        etCustomPace.doAfterTextChanged {
+            if (paceIsCustom) {
+                customPaceValue()?.let { pace = it }
+                renderPaceFeedback()
+            }
+        }
+
         renderPace()
         renderGoal()
     }
@@ -279,10 +319,119 @@ class InfosActivity : AppCompatActivity() {
         val hasPace = goalType == GOAL_LOSE || goalType == GOAL_GAIN
         llPaceSection.visibility = if (hasPace) View.VISIBLE else View.GONE
         tvMaintainHint.visibility = if (goalType == GOAL_MAINTAIN) View.VISIBLE else View.GONE
+        renderPaceFeedback()
     }
 
     private fun renderPace() {
-        paceRows.forEachIndexed { i, row -> setRowSelected(row, paceValues[i] == pace) }
+        val selected = if (paceIsCustom) paceValues.size else paceValues.indexOf(pace)
+        paceRows.forEachIndexed { i, row -> setRowSelected(row, i == selected) }
+        llCustomPace.visibility = if (paceIsCustom) View.VISIBLE else View.GONE
+        renderPaceFeedback()
+    }
+
+    /** The custom field's value, or null when empty or outside the allowed range. */
+    private fun customPaceValue(): Double? =
+        etCustomPace.text.toString().trim().replace(',', '.').toDoubleOrNull()
+            ?.takeIf { it >= CalorieCalculator.PACE_MIN && it <= CalorieCalculator.PACE_MAX }
+
+    private fun currentMaintenance(): Double? {
+        val g = gender ?: return null
+        val a = activityLevel ?: return null
+        return CalorieCalculator.tdee(
+            CalorieCalculator.bmr(g, currentWeight(), npHeight.value.toDouble(), npAge.value), a
+        )
+    }
+
+    /** Refreshes the message under the pace options and the label of the main button. */
+    private fun renderPaceFeedback() {
+        safePaceOffer = null
+        updatePaceMessage()
+        updateNextButton()
+    }
+
+    /** Live message: what the pace gives, or why the floor applies. Sets [safePaceOffer] when needed. */
+    private fun updatePaceMessage() {
+        val type = goalType
+        val g = gender
+        val maintenance = currentMaintenance()
+        if ((type != GOAL_LOSE && type != GOAL_GAIN) || g == null || maintenance == null) {
+            tvPaceFeedback.visibility = View.GONE
+            return
+        }
+
+        if (paceIsCustom && customPaceValue() == null) {
+            showPaceMessage(
+                "Enter a pace between ${formatNum(CalorieCalculator.PACE_MIN)} and " +
+                        "${formatNum(CalorieCalculator.PACE_MAX)} kg/week.",
+                Tone.ERROR
+            )
+            return
+        }
+
+        val check = CalorieCalculator.checkPace(g, maintenance, type, pace)
+        when {
+            !check.belowFloor ->
+                showPaceMessage("This gives you about ${formatInt(check.targetKcal)} kcal/day.", Tone.INFO)
+
+            check.safePace >= CalorieCalculator.PACE_MIN -> {
+                showPaceMessage(
+                    "At this pace your target would be ${formatInt(check.targetKcal)} kcal, below the " +
+                            "${formatInt(check.floorKcal)} kcal minimum. Your fastest safe pace is " +
+                            "${formatNum(check.safePace)} kg/week.",
+                    Tone.WARNING
+                )
+                safePaceOffer = check.safePace
+            }
+
+            else -> showPaceMessage(
+                "Your maintenance calories are very close to the ${formatInt(check.floorKcal)} kcal " +
+                        "minimum, so a safe weight-loss pace isn't available. Your target will be set to the minimum.",
+                Tone.WARNING
+            )
+        }
+    }
+
+    private fun showPaceMessage(message: String, tone: Tone) {
+        tvPaceFeedback.text = message
+        when (tone) {
+            Tone.INFO -> {
+                tvPaceFeedback.setBackgroundResource(R.drawable.bg_card_mint)
+                tvPaceFeedback.setTextColor(ContextCompat.getColor(this, R.color.mealzy_text))
+            }
+            Tone.WARNING -> {
+                tvPaceFeedback.setBackgroundResource(R.drawable.bg_warning)
+                tvPaceFeedback.setTextColor(Color.parseColor("#7A5B00"))
+            }
+            Tone.ERROR -> {
+                tvPaceFeedback.setBackgroundResource(R.drawable.bg_error)
+                tvPaceFeedback.setTextColor(ContextCompat.getColor(this, R.color.mealzy_danger))
+            }
+        }
+        tvPaceFeedback.visibility = View.VISIBLE
+    }
+
+    /** Picks the safe pace the Next button offered: a preset if it matches one, otherwise custom. */
+    private fun applySafePace(safe: Double) {
+        val presetIndex = paceValues.indexOfFirst { abs(it - safe) < 0.001 }
+        if (presetIndex >= 0) {
+            paceIsCustom = false
+            pace = paceValues[presetIndex]
+        } else {
+            paceIsCustom = true
+            pace = safe
+            etCustomPace.setText(formatNum(safe))
+        }
+        renderPace()
+    }
+
+    /** Next / Finish normally; "Use fastest safe pace" while the pace is under the calorie floor. */
+    private fun updateNextButton() {
+        val offer = safePaceOffer
+        btnNext.text = when {
+            step == STEP_GOAL && offer != null -> "Use fastest safe pace (${formatNum(offer)} kg/week)"
+            step == TOTAL_STEPS - 1 -> "Finish"
+            else -> "Next  →"
+        }
     }
 
     // ---------- Page 6: summary ----------
@@ -309,8 +458,10 @@ class InfosActivity : AppCompatActivity() {
         val result = CalorieCalculator.dailyGoal(
             g, weight, height, age, a, weight + direction, speed
         )
+        val effective = if (type == GOAL_MAINTAIN) 0.0
+        else CalorieCalculator.effectivePace(g, maintenance, result, speed)
 
-        return Plan(g, age, height, weight, type, speed, a, maintenance, result)
+        return Plan(g, age, height, weight, type, speed, effective, a, maintenance, result)
     }
 
     private fun renderSummary() {
@@ -326,9 +477,7 @@ class InfosActivity : AppCompatActivity() {
         tvSumNote.visibility = if (plan.result.hitFloor) View.VISIBLE else View.GONE
 
         tvSumPace.text = if (plan.result.hitFloor) {
-            val effective = ((plan.maintenance - plan.result.kcal) / KCAL_PER_KG_WEEK)
-                .coerceAtLeast(0.0)
-            "≈ ${formatNum(effective)} kg/week (adjusted)"
+            "≈ ${formatNum(plan.effectiveSpeed)} kg/week (adjusted)"
         } else {
             "${formatNum(plan.speed)} kg/week"
         }
@@ -337,6 +486,13 @@ class InfosActivity : AppCompatActivity() {
     // ---------- Navigation ----------
 
     private fun onNext() {
+        // Under the calorie floor, the button applies the safe pace first; the next tap moves on.
+        val offer = safePaceOffer
+        if (step == STEP_GOAL && offer != null) {
+            applySafePace(offer)
+            return
+        }
+
         if (!validateStep()) return
         if (step == STEP_SUMMARY) save() else showStep(step + 1)
     }
@@ -346,10 +502,14 @@ class InfosActivity : AppCompatActivity() {
     }
 
     private fun validateStep(): Boolean {
+        val hasPace = goalType == GOAL_LOSE || goalType == GOAL_GAIN
         val message = when {
             step == STEP_GENDER && gender == null -> "Please select your gender"
             step == STEP_ACTIVITY && activityLevel == null -> "Please choose your activity level"
             step == STEP_GOAL && goalType == null -> "Please select your goal"
+            step == STEP_GOAL && hasPace && paceIsCustom && customPaceValue() == null ->
+                "Enter a pace between ${formatNum(CalorieCalculator.PACE_MIN)} and " +
+                        "${formatNum(CalorieCalculator.PACE_MAX)} kg/week"
             else -> return true
         }
         toast(message)
@@ -366,16 +526,17 @@ class InfosActivity : AppCompatActivity() {
         pages[step].alpha = 0f
         pages[step].animate().alpha(1f).setDuration(200).start()
 
+        if (step == STEP_GOAL) renderPaceFeedback() // gender, age, weight and activity are known by now
         if (step == STEP_SUMMARY) renderSummary()
 
         pbProgress.setProgressCompat(step + 1, true)
         tvStep.text = "${step + 1} / $TOTAL_STEPS"
 
         val last = step == TOTAL_STEPS - 1
-        btnNext.text = if (last) "Finish" else "Next  →"
         tvGoBack.visibility = if (last) View.VISIBLE else View.GONE
         btnBack.visibility = if (step == 0) View.INVISIBLE else View.VISIBLE
         backCallback.isEnabled = step > 0
+        updateNextButton()
     }
 
     // ---------- Save ----------
@@ -388,7 +549,8 @@ class InfosActivity : AppCompatActivity() {
         }
         val plan = buildPlan() ?: return
 
-        // goalType replaces goalWeight. Maintain stores weeklySpeed = 0.
+        // goalType replaces goalWeight. weeklySpeed is the pace the user actually gets
+        // (the safe maximum when the calorie floor applied). Maintain stores 0.
         val userData = hashMapOf<String, Any>(
             "gender" to plan.gender,
             "age" to plan.age,
@@ -396,7 +558,7 @@ class InfosActivity : AppCompatActivity() {
             "weight" to plan.weight,
             "height" to plan.height,
             "goalType" to plan.goalType,
-            "weeklySpeed" to plan.speed,
+            "weeklySpeed" to plan.effectiveSpeed,
             "dailyCalorieGoal" to plan.result.kcal,
             "profileCompleted" to true
         )
@@ -410,7 +572,9 @@ class InfosActivity : AppCompatActivity() {
             .document(user.uid)
             .set(userData, SetOptions.merge())
             .addOnSuccessListener {
-                val intent = Intent(this, PlanActivity::class.java)
+                // Splash plays first; it then routes to the home page because
+                // profileCompleted is now true.
+                val intent = Intent(this, SplashActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
                 finish()

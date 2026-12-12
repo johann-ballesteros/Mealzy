@@ -110,25 +110,52 @@ class ProfileActivity : AppCompatActivity() {
 
                 val goal = (doc.get("dailyCalorieGoal") as? Number)?.toInt()
                 val weight = (doc.get("weight") as? Number)?.toDouble()
-                val goalWeight = (doc.get("goalWeight") as? Number)?.toDouble()
+                val height = (doc.get("height") as? Number)?.toDouble()
+                val age = (doc.get("age") as? Number)?.toInt()
+                val goalWeight = (doc.get("goalWeight") as? Number)?.toDouble() // older accounts only
                 val speed = (doc.get("weeklySpeed") as? Number)?.toDouble()
                 val activity = doc.getString("activityLevel")
+                val gender = doc.getString("gender")
+
+                // New accounts store goalType; older ones are worked out from goalWeight.
+                val goalType = CalorieCalculator.resolveGoalType(
+                    doc.getString("goalType"), weight, goalWeight
+                )
 
                 tvStatGoal.text = goal?.let { "%,d".format(it) } ?: "—"
                 tvStatWeight.text = weight?.let { formatKg(it) } ?: "—"
-                tvStatTarget.text = goalWeight?.let { formatKg(it) } ?: "—"
+                tvStatTarget.text = when (goalType) {
+                    CalorieCalculator.GOAL_LOSE -> "Lose"
+                    CalorieCalculator.GOAL_GAIN -> "Gain"
+                    CalorieCalculator.GOAL_MAINTAIN -> "Maintain"
+                    else -> "—"
+                }
+
+                // Show the pace the user really gets. Older documents may hold a pace that the
+                // calorie floor cut short, so it is worked out again from the saved data.
+                var shownSpeed = speed
+                if (goalType == CalorieCalculator.GOAL_LOSE && speed != null &&
+                    gender != null && age != null && height != null &&
+                    weight != null && activity != null
+                ) {
+                    val maintenance = CalorieCalculator.tdee(
+                        CalorieCalculator.bmr(gender, weight, height, age), activity
+                    )
+                    val result = CalorieCalculator.dailyGoal(
+                        gender, weight, height, age, activity, weight - 1.0, speed
+                    )
+                    shownSpeed = CalorieCalculator.effectivePace(gender, maintenance, result, speed)
+                }
 
                 // e.g. "Moderately Active · lose 0.5 kg/week"
                 val parts = mutableListOf<String>()
                 if (!activity.isNullOrEmpty()) parts.add(activity)
-                if (weight != null && goalWeight != null && speed != null) {
-                    parts.add(
-                        when {
-                            goalWeight < weight -> "lose ${formatKg(speed)} kg/week"
-                            goalWeight > weight -> "gain ${formatKg(speed)} kg/week"
-                            else -> "maintain weight"
-                        }
-                    )
+                when (goalType) {
+                    CalorieCalculator.GOAL_LOSE ->
+                        shownSpeed?.let { parts.add("lose ${formatKg(it)} kg/week") }
+                    CalorieCalculator.GOAL_GAIN ->
+                        shownSpeed?.let { parts.add("gain ${formatKg(it)} kg/week") }
+                    CalorieCalculator.GOAL_MAINTAIN -> parts.add("maintain weight")
                 }
                 tvProfilePlan.text = parts.joinToString(" · ")
                 tvProfilePlan.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE

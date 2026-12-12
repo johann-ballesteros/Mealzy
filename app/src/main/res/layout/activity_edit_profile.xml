@@ -184,46 +184,92 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Goal Weight (kg)"
-                    android:textColor="#333333"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/etEditGoalWeight"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="@drawable/bg_login_input"
-                    android:hint="Enter your goal weight"
-                    android:inputType="numberDecimal"
-                    android:padding="13dp"
-                    android:singleLine="true"
-                    android:textColor="#222222"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Weekly Speed"
+                    android:text="Goal"
                     android:textColor="#333333"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <Spinner
-                    android:id="@+id/spEditSpeed"
+                    android:id="@+id/spEditGoal"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
-                    android:layout_marginBottom="20dp"
+                    android:layout_marginBottom="16dp"
                     android:backgroundTint="#648F0B"
-                    android:entries="@array/speed_options" />
+                    android:entries="@array/goal_options" />
+
+                <!-- Pace (hidden when the goal is Maintain Weight) -->
+                <LinearLayout
+                    android:id="@+id/llEditPace"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Weekly Speed"
+                        android:textColor="#333333"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/spEditSpeed"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="7dp"
+                        android:layout_marginBottom="12dp"
+                        android:backgroundTint="#648F0B"
+                        android:entries="@array/speed_options" />
+
+                    <EditText
+                        android:id="@+id/etEditCustomPace"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_login_input"
+                        android:hint="Custom pace in kg/week (e.g. 0.4)"
+                        android:inputType="numberDecimal"
+                        android:padding="13dp"
+                        android:singleLine="true"
+                        android:textColor="#222222"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvEditPaceInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:background="@drawable/bg_card_mint"
+                        android:padding="12dp"
+                        android:textColor="#26351F"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btnEditSafePace"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginBottom="12dp"
+                        android:backgroundTint="#E3FFA0"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:stateListAnimator="@null"
+                        android:text="Use fastest safe pace"
+                        android:textAllCaps="false"
+                        android:textColor="#26351F"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        app:cornerRadius="22dp" />
+                </LinearLayout>
 
                 <!-- Activity Information -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:layout_marginBottom="16dp"
                     android:text="ACTIVITY INFORMATION"
                     android:textColor="#648F0B"

@@ -14,10 +14,19 @@
         <item>Very Active</item>
     </string-array>
 
+    <!-- First four items match speedValues in EditProfileActivity; the last one is the custom field. -->
     <string-array name="speed_options">
         <item>0.25 kg per week</item>
         <item>0.5 kg per week</item>
         <item>0.75 kg per week</item>
         <item>1 kg per week</item>
+        <item>Custom pace</item>
+    </string-array>
+
+    <!-- Same strings Firestore stores as goalType. -->
+    <string-array name="goal_options">
+        <item>Lose Weight</item>
+        <item>Maintain Weight</item>
+        <item>Gain Weight</item>
     </string-array>
 </resources>

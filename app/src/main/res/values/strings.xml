@@ -66,4 +66,6 @@
     <string name="weight_warning_advice">We advise consulting a doctor or a registered nutritionist-dietitian before continuing.</string>
     <string name="weight_warning_confirm">Confirm</string>
     <string name="weight_warning_cancel">Go back</string>
+
+    <string name="terms_link"><u>Terms of Service</u></string>
 </resources>

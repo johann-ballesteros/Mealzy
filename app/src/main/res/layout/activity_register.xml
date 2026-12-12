@@ -156,10 +156,12 @@
                         android:layout_marginStart="4dp"
                         android:clickable="true"
                         android:focusable="true"
-                        android:text="Terms of Service"
+                        android:text="@string/terms_link"
                         android:textColor="#4F7942"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+
+
                 </LinearLayout>
 
                 <Button

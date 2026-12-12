@@ -540,7 +540,7 @@ class LogMealActivity : AppCompatActivity() {
                 }
             },
             onError = { e ->
-                Toast.makeText(this, "Unable to load meals: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Unable to load meals: ${e.message}")
             }
         )
     }
@@ -562,21 +562,20 @@ class LogMealActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(meal: Meal) {
-        AlertDialog.Builder(this)
-            .setTitle("Delete meal?")
-            .setMessage(meal.name)
-            .setPositiveButton("Delete") { _, _ -> deleteMeal(meal) }
-            .setNegativeButton("Cancel", null)
-            .show()
+        AppDialog.confirmDelete(
+            this,
+            "Delete meal?",
+            "\"${meal.name}\" will be removed from your plan."
+        ) { deleteMeal(meal) }
     }
 
     private fun deleteMeal(meal: Meal) {
         MealRepository.deleteMeal(meal.id) { result ->
             result.onSuccess {
-                Toast.makeText(this, "Meal deleted", Toast.LENGTH_SHORT).show()
+                AppToast.success(this, "Meal deleted")
                 refreshPlanned()
             }.onFailure { e ->
-                Toast.makeText(this, "Delete failed: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Delete failed: ${e.message}")
             }
         }
     }
@@ -701,12 +700,12 @@ class LogMealActivity : AppCompatActivity() {
             btnSave.isEnabled = false
             MealRepository.updateMealDetails(meal.id, name, kcal, type) { result ->
                 result.onSuccess {
-                    Toast.makeText(this, "Meal updated", Toast.LENGTH_SHORT).show()
+                    AppToast.success(this, "Meal updated")
                     refreshPlanned()
                     sheet.dismiss()
                 }.onFailure { e ->
                     btnSave.isEnabled = true
-                    Toast.makeText(this, "Update failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    AppToast.error(this, "Update failed: ${e.message}")
                 }
             }
         }
@@ -750,10 +749,10 @@ class LogMealActivity : AppCompatActivity() {
         MealRepository.addMeal(meal) { result ->
             isSaving = false
             result.onSuccess {
-                Toast.makeText(this, "Planned $name for $selectedType", Toast.LENGTH_SHORT).show()
+                AppToast.success(this, "Planned $name for $selectedType")
                 refreshPlanned()
             }.onFailure { e ->
-                Toast.makeText(this, "Unable to plan meal: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Unable to plan meal: ${e.message}")
             }
         }
     }

@@ -2,10 +2,8 @@ package com.example.simpleauthentication
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.InputType
 import android.view.View
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +15,11 @@ import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Locale
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.LayoutInflater
+import android.view.WindowManager
+import android.widget.Button
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -84,6 +87,7 @@ class ProfileActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        AppToast.showPending(this)
         loadProfile()
     }
 
@@ -161,11 +165,7 @@ class ProfileActivity : AppCompatActivity() {
                 tvProfilePlan.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
             }
             .addOnFailureListener { e ->
-                Toast.makeText(
-                    this,
-                    "Unable to load profile: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                AppToast.error(this, "Unable to load profile: ${e.message}")
             }
     }
 
@@ -179,89 +179,61 @@ class ProfileActivity : AppCompatActivity() {
         val user = auth.currentUser
         val email = user?.email
         if (user == null || email.isNullOrEmpty()) {
-            Toast.makeText(this, "Please log in again", Toast.LENGTH_SHORT).show()
+            AppToast.error(this, "Please log in again")
             return
         }
 
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(50, 20, 50, 0)
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_change_password, null)
+        val etCurrent = view.findViewById<EditText>(R.id.etPwCurrent)
+        val etNew = view.findViewById<EditText>(R.id.etPwNew)
+        val etConfirm = view.findViewById<EditText>(R.id.etPwConfirm)
+        val tvError = view.findViewById<TextView>(R.id.tvPwError)
+        val btnUpdate = view.findViewById<Button>(R.id.btnPwUpdate)
+        val btnCancel = view.findViewById<Button>(R.id.btnPwCancel)
 
-        fun passwordField(hintText: String): EditText {
-            val et = EditText(this)
-            et.hint = hintText
-            et.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            et.setSingleLine()
-            return et
+        val dialog = AlertDialog.Builder(this).setView(view).create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+        fun showError(message: String) {
+            tvError.text = message
+            tvError.visibility = View.VISIBLE
         }
 
-        val etCurrent = passwordField("Current password")
-        val etNew = passwordField("New password")
-        val etConfirm = passwordField("Confirm new password")
+        btnCancel.setOnClickListener { dialog.dismiss() }
 
-        layout.addView(etCurrent)
-        layout.addView(etNew)
-        layout.addView(etConfirm)
+        btnUpdate.setOnClickListener {
+            val current = etCurrent.text.toString()
+            val newPass = etNew.text.toString()
+            val confirm = etConfirm.text.toString()
+            tvError.visibility = View.GONE
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Change Password")
-            .setView(layout)
-            .setPositiveButton("Update", null) // overridden below so invalid input keeps it open
-            .setNegativeButton("Cancel", null)
-            .create()
+            when {
+                current.isEmpty() -> showError("Enter your current password")
+                newPass.length < 6 -> showError("New password must be at least 6 characters")
+                newPass == current -> showError("New password must differ from your current password")
+                newPass != confirm -> showError("New passwords do not match")
+                else -> {
+                    btnUpdate.isEnabled = false
 
-        dialog.setOnShowListener {
-            val btnUpdate = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-
-            btnUpdate.setOnClickListener {
-                val current = etCurrent.text.toString()
-                val newPass = etNew.text.toString()
-                val confirm = etConfirm.text.toString()
-
-                etCurrent.error = null
-                etNew.error = null
-                etConfirm.error = null
-
-                when {
-                    current.isEmpty() -> etCurrent.error = "Enter your current password"
-                    newPass.length < 6 -> etNew.error = "At least 6 characters"
-                    newPass == current -> etNew.error = "Must differ from current password"
-                    newPass != confirm -> etConfirm.error = "Passwords do not match"
-                    else -> {
-                        btnUpdate.isEnabled = false
-
-                        // Re-authenticate with the current password, then update.
-                        val credential = EmailAuthProvider.getCredential(email, current)
-                        user.reauthenticate(credential)
-                            .addOnSuccessListener {
-                                user.updatePassword(newPass)
-                                    .addOnSuccessListener {
-                                        Toast.makeText(
-                                            this,
-                                            "Password updated successfully!",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                        dialog.dismiss()
-                                    }
-                                    .addOnFailureListener { e ->
-                                        btnUpdate.isEnabled = true
-                                        Toast.makeText(
-                                            this,
-                                            e.localizedMessage ?: "Unable to update password",
-                                            Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                            }
-                            .addOnFailureListener { e ->
-                                btnUpdate.isEnabled = true
-                                etCurrent.error = "Current password is incorrect"
-                                Toast.makeText(
-                                    this,
-                                    e.localizedMessage ?: "Re-authentication failed",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                    }
+                    // Re-authenticate with the current password, then update.
+                    val credential = EmailAuthProvider.getCredential(email, current)
+                    user.reauthenticate(credential)
+                        .addOnSuccessListener {
+                            user.updatePassword(newPass)
+                                .addOnSuccessListener {
+                                    dialog.dismiss()
+                                    AppToast.success(this, "Password updated successfully")
+                                }
+                                .addOnFailureListener { e ->
+                                    btnUpdate.isEnabled = true
+                                    showError(e.localizedMessage ?: "Unable to update password")
+                                }
+                        }
+                        .addOnFailureListener {
+                            btnUpdate.isEnabled = true
+                            showError("Current password is incorrect")
+                        }
                 }
             }
         }

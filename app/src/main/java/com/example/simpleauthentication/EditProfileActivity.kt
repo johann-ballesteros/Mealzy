@@ -31,7 +31,6 @@ class EditProfileActivity : AppCompatActivity() {
     // Same order as the first four items of @array/speed_options; the fifth item is "Custom pace".
     private val speedValues = doubleArrayOf(0.25, 0.5, 0.75, 1.0)
     private val customIndex = speedValues.size
-
     private lateinit var etName: EditText
     private lateinit var etAge: EditText
     private lateinit var spGender: Spinner
@@ -119,7 +118,7 @@ class EditProfileActivity : AppCompatActivity() {
                 refreshPace()
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "Unable to load profile: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Unable to load profile: ${e.message}")
             }
     }
 
@@ -258,19 +257,19 @@ class EditProfileActivity : AppCompatActivity() {
         val height = etHeight.text.toString().trim().toDoubleOrNull()
 
         if (name.isEmpty()) {
-            Toast.makeText(this, "Please enter your name", Toast.LENGTH_SHORT).show()
+            AppToast.warning(this, "Please enter your name")
             return
         }
         if (age == null || weight == null || height == null) {
-            Toast.makeText(this, "Please complete all fields", Toast.LENGTH_SHORT).show()
+            AppToast.warning(this, "Please complete all fields")
             return
         }
         if (age < 10 || age > 100) {
-            Toast.makeText(this, "Please enter an age between 10 and 100", Toast.LENGTH_SHORT).show()
+            AppToast.warning(this, "Please enter an age between 10 and 100")
             return
         }
         if (weight <= 0 || height <= 0) {
-            Toast.makeText(this, "Please enter valid measurements", Toast.LENGTH_SHORT).show()
+            AppToast.warning(this, "Please enter valid measurements")
             return
         }
 
@@ -291,7 +290,7 @@ class EditProfileActivity : AppCompatActivity() {
 
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
-            Toast.makeText(this, "Please log in again", Toast.LENGTH_SHORT).show()
+            AppToast.error(this, "Please log in again")
             return
         }
 
@@ -345,16 +344,12 @@ class EditProfileActivity : AppCompatActivity() {
             .document(uid)
             .set(updates, SetOptions.merge())
             .addOnSuccessListener {
-                Toast.makeText(
-                    this,
-                    "Profile updated. New daily goal: ${formatInt(kcal)} kcal",
-                    Toast.LENGTH_LONG
-                ).show()
+                AppToast.postNext("Profile updated. New daily goal: ${formatInt(kcal)} kcal")
                 finish()
             }
             .addOnFailureListener { e ->
                 btnSave.isEnabled = true
-                Toast.makeText(this, "Unable to save: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Unable to save: ${e.message}")
             }
     }
 }

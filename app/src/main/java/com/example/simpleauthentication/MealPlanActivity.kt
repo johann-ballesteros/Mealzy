@@ -82,6 +82,7 @@ class MealPlanActivity : AppCompatActivity() {
             container = findViewById(R.id.llPlan),
             manage = false,
             onConsume = { meal -> consume(meal) },
+            onCannotConsume = { showCannotConsume() },
             onItemClick = { meal -> openMealInPlanner(meal) }
         )
 
@@ -202,12 +203,12 @@ class MealPlanActivity : AppCompatActivity() {
                         if (requestedDate == selectedDate) render(goal, meals)
                     },
                     onError = { e ->
-                        Toast.makeText(this, "Unable to load meals: ${e.message}", Toast.LENGTH_LONG).show()
+                        AppToast.error(this, "Unable to load meals: ${e.message}")
                     }
                 )
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "Unable to load profile: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Unable to load profile: ${e.message}")
             }
     }
 
@@ -217,8 +218,9 @@ class MealPlanActivity : AppCompatActivity() {
         val consumed = consumedMeals.sumOf { it.kcal }
         val remaining = goal - consumed
 
-        // Consume is only allowed for today and past days, never for future plans.
-        val canConsume = !selectedDate.isAfter(LocalDate.now())
+
+        // Consume is only allowed on today's date.
+        val canConsume = selectedDate == LocalDate.now()
         planAdapter.submit(meals, canConsume)
         llPlanEmpty.visibility = if (meals.isEmpty()) View.VISIBLE else View.GONE
 
@@ -243,18 +245,24 @@ class MealPlanActivity : AppCompatActivity() {
     private fun consume(meal: Meal) {
         MealRepository.consumeMeal(meal.id) { result ->
             result.onSuccess { changed ->
-                Toast.makeText(
-                    this,
-                    if (changed) "Consumed ${meal.name}" else "Already consumed",
-                    Toast.LENGTH_SHORT
-                ).show()
+                if (changed) AppToast.success(this, "Consumed ${meal.name}")
+                else AppToast.warning(this, "Already consumed")
                 refresh()
             }.onFailure { e ->
-                Toast.makeText(this, "Unable to update meal: ${e.message}", Toast.LENGTH_LONG).show()
+                AppToast.error(this, "Unable to update meal: ${e.message}")
                 refresh() // re-enables the button
             }
         }
     }
 
+    private fun showCannotConsume() {
+        val date = selectedDate.format(fullDateFormatter)
+        val message = if (selectedDate.isAfter(LocalDate.now())) {
+            "This meal is planned for $date. You can mark it as consumed once that day arrives."
+        } else {
+            "This meal was planned for $date. Meals can only be marked as consumed on the day itself."
+        }
+        AppDialog.notice(this, "🗓️", "Can't consume this meal", message)
+    }
     private fun fmt(value: Int): String = numberFormat.format(value)
 }

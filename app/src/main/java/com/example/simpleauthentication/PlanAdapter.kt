@@ -24,6 +24,7 @@ class PlanAdapter(
     private val onConsume: (Meal) -> Unit = {},
     private val onEdit: (Meal) -> Unit = {},
     private val onDelete: (Meal) -> Unit = {},
+    private val onCannotConsume: (Meal) -> Unit = {},
     private val onItemClick: ((Meal) -> Unit)? = null
 ) {
 
@@ -104,8 +105,14 @@ class PlanAdapter(
                 consume.isEnabled = false
             } else {
                 consume.text = "Consume"
-                consume.isEnabled = consumeEnabled
+                // Stays tappable on other days so it can explain why it can't be used.
+                consume.isEnabled = true
+                consume.alpha = if (consumeEnabled) 1f else 0.5f
                 consume.setOnClickListener {
+                    if (!consumeEnabled) {
+                        onCannotConsume(meal)
+                        return@setOnClickListener
+                    }
                     consume.isEnabled = false // blocks double taps right away
                     onConsume(meal)
                 }

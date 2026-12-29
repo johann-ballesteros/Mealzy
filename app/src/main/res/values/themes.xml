@@ -1,19 +1,70 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.SimpleAuthentication" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Base.Theme.Mealzy" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Mealzy colors for everything Android draws itself: calendar, cursor, checkbox, ripples. -->
+        <item name="colorPrimary">@color/mealzy_green</item>
+        <item name="colorOnPrimary">@color/mealzy_on_green</item>
+        <item name="colorPrimaryContainer">@color/mealzy_mint</item>
+        <item name="colorOnPrimaryContainer">@color/mealzy_text</item>
+        <item name="colorSecondary">@color/mealzy_green</item>
+        <item name="colorOnSecondary">@color/mealzy_on_green</item>
+        <item name="colorSecondaryContainer">@color/mealzy_mint</item>
+        <item name="colorOnSecondaryContainer">@color/mealzy_text</item>
+        <item name="colorError">@color/mealzy_danger</item>
+        <item name="android:colorBackground">@color/mealzy_bg</item>
+        <item name="colorSurface">@color/mealzy_surface</item>
+        <item name="colorOnSurface">@color/mealzy_text</item>
+        <item name="colorOnSurfaceVariant">@color/mealzy_muted</item>
+        <item name="colorSurfaceContainer">@color/mealzy_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/mealzy_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/mealzy_mint_soft</item>
+        <item name="colorOutline">@color/mealzy_muted_light</item>
+        <item name="colorOutlineVariant">@color/mealzy_stroke</item>
+        <item name="materialButtonStyle">@style/Widget.Mealzy.Button</item>
     </style>
 
-    <style name="Theme.SimpleAuthentication" parent="Base.Theme.SimpleAuthentication" />
+    <style name="Theme.Mealzy" parent="Base.Theme.Mealzy" />
 
-    <!--  ADD this inside <resources> in res/values/themes.xml (below your existing styles)  -->
+    <style name="Widget.Mealzy.Button" parent="Widget.Material3.Button">
+        <item name="android:stateListAnimator">@animator/press</item>
+    </style>
+
+    <!-- Home, Plan Meals and Profile cross-fade: tabs have no "forward" or "back" -->
+    <style name="Theme.Mealzy.Tab">
+        <item name="android:windowAnimationStyle">@style/TabAnimation</item>
+    </style>
+
+    <style name="TabAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/tab_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/tab_stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/tab_stay</item>
+        <item name="android:activityCloseExitAnimation">@anim/tab_out</item>
+    </style>
+
+    <!-- Sections of the Terms and the Privacy Policy -->
+    <style name="InfoHeading">
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/mealzy_green_bright</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="InfoBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/mealzy_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
     <style name="QtyChip">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_height">48dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginEnd">8dp</item>
-        <item name="android:background">@drawable/bg_pill_light</item>
+        <item name="android:background">@drawable/bg_card_mint</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/mealzy_green</item>
         <item name="android:textSize">13sp</item>

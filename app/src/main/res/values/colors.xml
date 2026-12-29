@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <!--  Mealzy core palette (existing greens, now named)  -->
     <color name="mealzy_bg">#F7F9F3</color>
     <color name="mealzy_text">#26351F</color>
     <color name="mealzy_muted">#64734F</color>
-    <color name="mealzy_muted_light">#8A957F</color>
+    <color name="mealzy_muted_light">#68745D</color>
     <color name="mealzy_green">#4F7942</color>
-    <color name="mealzy_green_bright">#648F0B</color>
+    <color name="mealzy_green_bright">#527808</color>
     <color name="mealzy_lime">#E3FFA0</color>
     <color name="mealzy_mint">#D8F0CE</color>
     <color name="mealzy_mint_soft">#EAF6E3</color>
     <color name="mealzy_stroke">#E4EADB</color>
     <color name="mealzy_hero_start">#3E6B35</color>
-    <color name="mealzy_hero_end">#5E8F2A</color>
+    <color name="mealzy_hero_end">#4B7522</color>
     <color name="mealzy_danger">#B3261E</color>
     <!--  Secondary accents (warm + cool, matched to the green theme)  -->
     <color name="mealzy_amber">#F2A33A</color>
@@ -25,5 +24,30 @@
     <color name="mealzy_coral_tint">#FDEAE5</color>
     <!--  Bottom navigation: orange "+" tile (normal and selected)  -->
     <color name="mealzy_orange">#F58A1F</color>
-    <color name="mealzy_orange_dark">#C25E00</color>
+    <color name="mealzy_orange_dark">#A85000</color>
+    <!--  One color per chart, so they are told apart on the History screen  -->
+    <color name="chart_calories">#648F0B</color>
+    <color name="chart_weight">#2F8F89</color>
+    <!--  Colors by job. Screens use these and the names above, never hex values, so dark mode works  -->
+    <color name="mealzy_surface">#FFFFFF</color>
+    <color name="mealzy_action">#4F7942</color>
+    <color name="mealzy_action_bright">#557A0A</color>
+    <color name="mealzy_danger_action">#B3261E</color>
+    <color name="mealzy_on_green">#FFFFFF</color>
+    <color name="mealzy_on_hero">#E4F1DD</color>
+    <!--  Gradient buttons, from top left to bottom right  -->
+    <color name="button_start">#4F7F2C</color>
+    <color name="button_center">#477729</color>
+    <color name="button_end">#356A2B</color>
+    <color name="mealzy_inverse">#26351F</color>
+    <color name="mealzy_on_inverse">#D8F0CE</color>
+    <color name="mealzy_lime_tint">#E3FFA0</color>
+    <color name="mealzy_nav_active">#3E6B35</color>
+    <color name="mealzy_auth_card">#E3FFA0</color>
+    <color name="mealzy_auth_field">#FFFFFF</color>
+    <color name="mealzy_warning">#FFF3CD</color>
+    <color name="mealzy_warning_stroke">#F0D78C</color>
+    <color name="mealzy_warning_text">#7A5B00</color>
+    <!--  App icon: the same in dark mode  -->
+    <color name="launcher_background">#F1F9EA</color>
 </resources>

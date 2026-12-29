@@ -1,0 +1,838 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:id="@+id/main"
+    android:background="@color/mealzy_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="24dp">
+
+        <ImageButton
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:id="@+id/btnInfosBack"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/infos_back_cd"
+            android:src="@drawable/ic_chevron_left" />
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/pbInfosProgress"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="14dp"
+            android:layout_weight="1"
+            app:indicatorColor="@color/mealzy_green"
+            app:trackColor="@color/mealzy_mint"
+            app:trackCornerRadius="4dp"
+            app:trackThickness="6dp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/infos_step_default"
+            android:textSize="13sp"
+            android:textColor="@color/mealzy_muted"
+            android:id="@+id/tvInfosStep" />
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:id="@+id/svInfos"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_vertical">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                app:cardBackgroundColor="@color/mealzy_auth_card"
+                app:cardCornerRadius="30dp"
+                app:cardElevation="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <ImageView
+                        android:layout_width="180dp"
+                        android:layout_height="72dp"
+                        android:layout_gravity="center_horizontal"
+                        android:contentDescription="@string/mealzy_logo"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mealzy_logo_wordmark_horizontal" />
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/pageGender"
+                            android:paddingTop="40dp"
+                            android:paddingBottom="40dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_gender_title"
+                                android:accessibilityHeading="true"
+                                android:textSize="25sp"
+                                android:textColor="@color/mealzy_text"
+                                android:gravity="center"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_gender_subtitle"
+                                android:textSize="12sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:gravity="center"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="20dp" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:orientation="horizontal">
+
+                                <FrameLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="160dp"
+                                    android:id="@+id/cardMale"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="6dp"
+                                    android:background="@drawable/bg_card"
+                                    android:clickable="true"
+                                    android:focusable="true">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:orientation="vertical"
+                                        android:gravity="center">
+
+                                        <TextView
+                                            android:importantForAccessibility="no"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/infos_symbol_male"
+                                            android:textSize="44sp"
+                                            android:textColor="@color/mealzy_green" />
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/infos_male"
+                                            android:textSize="16sp"
+                                            android:textColor="@color/mealzy_text"
+                                            android:textStyle="bold" />
+                                    </LinearLayout>
+                                    <TextView
+                                        android:layout_width="24dp"
+                                        android:layout_height="24dp"
+                                        android:text="@string/infos_check"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/white"
+                                        android:id="@+id/tvMaleCheck"
+                                        android:layout_gravity="top|end"
+                                        android:layout_margin="8dp"
+                                        android:background="@drawable/bg_circle"
+                                        android:backgroundTint="@color/mealzy_action"
+                                        android:gravity="center"
+                                        android:visibility="invisible"
+                                        android:textStyle="bold" />
+                                </FrameLayout>
+                                <FrameLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="160dp"
+                                    android:id="@+id/cardFemale"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="6dp"
+                                    android:background="@drawable/bg_card"
+                                    android:clickable="true"
+                                    android:focusable="true">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:orientation="vertical"
+                                        android:gravity="center">
+
+                                        <TextView
+                                            android:importantForAccessibility="no"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/infos_symbol_female"
+                                            android:textSize="44sp"
+                                            android:textColor="@color/mealzy_green" />
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="@string/infos_female"
+                                            android:textSize="16sp"
+                                            android:textColor="@color/mealzy_text"
+                                            android:textStyle="bold" />
+                                    </LinearLayout>
+                                    <TextView
+                                        android:layout_width="24dp"
+                                        android:layout_height="24dp"
+                                        android:text="@string/infos_check"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/white"
+                                        android:id="@+id/tvFemaleCheck"
+                                        android:layout_gravity="top|end"
+                                        android:layout_margin="8dp"
+                                        android:background="@drawable/bg_circle"
+                                        android:backgroundTint="@color/mealzy_action"
+                                        android:gravity="center"
+                                        android:visibility="invisible"
+                                        android:textStyle="bold" />
+                                </FrameLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/pageAge"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_age_title"
+                                android:accessibilityHeading="true"
+                                android:textSize="25sp"
+                                android:textColor="@color/mealzy_text"
+                                android:gravity="center"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_age_subtitle"
+                                android:textSize="12sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:gravity="center"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="20dp" />
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="192dp">
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="64dp"
+                                    android:layout_gravity="center_vertical"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_marginEnd="8dp"
+                                    android:background="@drawable/bg_card_mint" />
+                                <NumberPicker
+                                    android:layout_width="140dp"
+                                    android:layout_height="192dp"
+                                    android:id="@+id/npAge"
+                                    android:layout_gravity="center"
+                                    android:descendantFocusability="blocksDescendants" />
+                            </FrameLayout>
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_age_unit"
+                                android:textSize="13sp"
+                                android:textColor="@color/mealzy_green"
+                                android:gravity="center"
+                                android:layout_marginTop="14dp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/pageMeasure"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_measure_title"
+                                android:accessibilityHeading="true"
+                                android:textSize="25sp"
+                                android:textColor="@color/mealzy_text"
+                                android:gravity="center"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_measure_subtitle"
+                                android:textSize="12sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:gravity="center"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="20dp" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:baselineAligned="false">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/bg_card"
+                                    android:paddingTop="14dp"
+                                    android:paddingBottom="10dp"
+                                    android:layout_marginEnd="6dp">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_height_label"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:gravity="center"
+                                        android:textStyle="bold" />
+                                    <FrameLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="192dp"
+                                        android:layout_marginTop="8dp">
+
+                                        <View
+                                            android:layout_width="match_parent"
+                                            android:layout_height="64dp"
+                                            android:layout_gravity="center_vertical"
+                                            android:layout_marginStart="8dp"
+                                            android:layout_marginEnd="8dp"
+                                            android:background="@drawable/bg_card_mint" />
+                                        <NumberPicker
+                                            android:layout_width="match_parent"
+                                            android:layout_height="192dp"
+                                            android:id="@+id/npHeight"
+                                            android:layout_gravity="center"
+                                            android:descendantFocusability="blocksDescendants" />
+                                    </FrameLayout>
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/bg_card"
+                                    android:paddingTop="14dp"
+                                    android:paddingBottom="10dp"
+                                    android:layout_marginStart="6dp">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_weight_label"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:gravity="center"
+                                        android:textStyle="bold" />
+                                    <FrameLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="192dp"
+                                        android:layout_marginTop="8dp">
+
+                                        <View
+                                            android:layout_width="match_parent"
+                                            android:layout_height="64dp"
+                                            android:layout_gravity="center_vertical"
+                                            android:layout_marginStart="8dp"
+                                            android:layout_marginEnd="8dp"
+                                            android:background="@drawable/bg_card_mint" />
+                                        <NumberPicker
+                                            android:layout_width="match_parent"
+                                            android:layout_height="192dp"
+                                            android:id="@+id/npWeight"
+                                            android:layout_gravity="center"
+                                            android:descendantFocusability="blocksDescendants" />
+                                    </FrameLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/pageActivity"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_activity_title"
+                                android:accessibilityHeading="true"
+                                android:textSize="25sp"
+                                android:textColor="@color/mealzy_text"
+                                android:gravity="center"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_activity_subtitle"
+                                android:textSize="12sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:gravity="center"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="20dp" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:id="@+id/llActivityOptions">
+
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/pageGoal"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_goal_title"
+                                android:accessibilityHeading="true"
+                                android:textSize="25sp"
+                                android:textColor="@color/mealzy_text"
+                                android:gravity="center"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_goal_subtitle"
+                                android:textSize="12sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:gravity="center"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="20dp" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:baselineAligned="false"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:paddingBottom="8dp"
+                                    android:paddingTop="8dp"
+                                    android:minHeight="110dp"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:orientation="vertical"
+                                    android:id="@+id/cardLose"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="3dp"
+                                    android:layout_marginEnd="3dp"
+                                    android:gravity="center"
+                                    android:background="@drawable/bg_card"
+                                    android:clickable="true"
+                                    android:focusable="true">
+
+                                    <TextView
+                                        android:importantForAccessibility="no"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_symbol_lose"
+                                        android:textSize="30sp"
+                                        android:textColor="@color/mealzy_green"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_goal_lose"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:gravity="center"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:paddingBottom="8dp"
+                                    android:paddingTop="8dp"
+                                    android:minHeight="110dp"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:orientation="vertical"
+                                    android:id="@+id/cardMaintain"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="3dp"
+                                    android:layout_marginEnd="3dp"
+                                    android:gravity="center"
+                                    android:background="@drawable/bg_card"
+                                    android:clickable="true"
+                                    android:focusable="true">
+
+                                    <TextView
+                                        android:importantForAccessibility="no"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_symbol_maintain"
+                                        android:textSize="30sp"
+                                        android:textColor="@color/mealzy_green"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_goal_maintain"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:gravity="center"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:paddingBottom="8dp"
+                                    android:paddingTop="8dp"
+                                    android:minHeight="110dp"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:orientation="vertical"
+                                    android:id="@+id/cardGain"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="3dp"
+                                    android:layout_marginEnd="3dp"
+                                    android:gravity="center"
+                                    android:background="@drawable/bg_card"
+                                    android:clickable="true"
+                                    android:focusable="true">
+
+                                    <TextView
+                                        android:importantForAccessibility="no"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_symbol_gain"
+                                        android:textSize="30sp"
+                                        android:textColor="@color/mealzy_green"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_goal_gain"
+                                        android:textSize="13sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:gravity="center"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:id="@+id/llPaceSection"
+                                android:layout_marginTop="22dp">
+
+                                <!-- Live message: what this pace gives, or a warning when it is under the minimum -->
+                                <TextView
+                                    android:id="@+id/tvPaceFeedback"
+                                    android:accessibilityLiveRegion="polite"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="10dp"
+                                    android:background="@drawable/bg_card_mint"
+                                    android:padding="12dp"
+                                    android:textColor="@color/mealzy_text"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/infos_pace_question"
+                                    android:textSize="15sp"
+                                    android:textColor="@color/mealzy_text"
+                                    android:layout_marginBottom="12dp"
+                                    android:textStyle="bold" />
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:id="@+id/llPaceOptions">
+
+                                </LinearLayout>
+
+                                <!-- Custom pace input (shown when "Custom pace" is picked) -->
+                                <LinearLayout
+                                    android:id="@+id/llCustomPace"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="10dp"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <TextView
+                                        android:labelFor="@+id/etCustomPace"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_custom_pace_label"
+                                        android:textColor="@color/mealzy_text"
+                                        android:textSize="13sp"
+                                        android:textStyle="bold" />
+
+                                    <EditText
+                                        android:id="@+id/etCustomPace"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="52dp"
+                                        android:layout_marginTop="6dp"
+                                        android:background="@drawable/bg_field"
+                                        android:hint="@string/infos_custom_pace_hint"
+                                        android:importantForAutofill="no"
+                                        android:inputType="numberDecimal"
+                                        android:paddingStart="16dp"
+                                        android:paddingEnd="16dp"
+                                        android:singleLine="true"
+                                        android:textColor="@color/mealzy_text"
+                                        android:textColorHint="@color/mealzy_muted_light"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/infos_pace_edit_note"
+                                    android:textSize="12sp"
+                                    android:textColor="@color/mealzy_muted"
+                                    android:background="@drawable/bg_card_mint"
+                                    android:padding="12dp" />
+                            </LinearLayout>
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_maintain_hint"
+                                android:textSize="13sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:id="@+id/tvMaintainHint"
+                                android:layout_marginTop="22dp"
+                                android:background="@drawable/bg_card_mint"
+                                android:padding="14dp"
+                                android:visibility="gone" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/pageSummary"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_summary_title"
+                                android:accessibilityHeading="true"
+                                android:textSize="25sp"
+                                android:textColor="@color/mealzy_text"
+                                android:gravity="center"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_summary_subtitle"
+                                android:textSize="12sp"
+                                android:textColor="@color/mealzy_muted"
+                                android:gravity="center"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="20dp" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:background="@drawable/bg_card"
+                                android:padding="18dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingTop="10dp"
+                                    android:paddingBottom="10dp">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_sum_goal"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_muted"
+                                        android:layout_weight="1" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_dash"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:id="@+id/tvSumGoal"
+                                        android:layout_marginStart="8dp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingTop="10dp"
+                                    android:paddingBottom="10dp">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_sum_weight"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_muted"
+                                        android:layout_weight="1" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_dash"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:id="@+id/tvSumWeight"
+                                        android:layout_marginStart="8dp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingTop="10dp"
+                                    android:paddingBottom="10dp"
+                                    android:id="@+id/llSumPaceRow">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_sum_pace"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_muted"
+                                        android:layout_weight="1" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_dash"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:id="@+id/tvSumPace"
+                                        android:layout_marginStart="8dp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingTop="10dp"
+                                    android:paddingBottom="10dp">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_sum_maintenance"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_muted"
+                                        android:layout_weight="1" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_dash"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:id="@+id/tvSumMaintenance"
+                                        android:layout_marginStart="8dp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:paddingTop="10dp"
+                                    android:paddingBottom="10dp">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_sum_target"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_muted"
+                                        android:layout_weight="1" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_dash"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:id="@+id/tvSumTarget"
+                                        android:layout_marginStart="8dp"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/infos_kcal"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/mealzy_text"
+                                        android:layout_marginStart="4dp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/infos_sum_note"
+                                android:textSize="13sp"
+                                android:textColor="@color/mealzy_warning_text"
+                                android:id="@+id/tvSumNote"
+                                android:layout_marginTop="12dp"
+                                android:background="@drawable/bg_warning"
+                                android:padding="12dp"
+                                android:visibility="gone" />
+                        </LinearLayout>
+                    </FrameLayout>
+                    <Button
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:id="@+id/btnInfosNext"
+                        android:layout_marginTop="24dp"
+                        android:backgroundTint="@color/mealzy_action"
+                        android:text="@string/infos_next"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="27dp" />
+                    <TextView
+                        android:minHeight="48dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/infos_go_back"
+                        android:textSize="14sp"
+                        android:textColor="@color/mealzy_green"
+                        android:id="@+id/tvInfosGoBack"
+                        android:layout_marginTop="6dp"
+                        android:padding="6dp"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:visibility="gone"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

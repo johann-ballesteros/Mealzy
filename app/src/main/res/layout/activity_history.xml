@@ -4,17 +4,18 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9F3"
+    android:background="@color/mealzy_bg"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="20dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:text="History"
-        android:textColor="#26351F"
+        android:text="@string/history"
+        android:textColor="@color/mealzy_text"
+        android:accessibilityHeading="true"
         android:textSize="27sp"
         android:textStyle="bold" />
 
@@ -24,20 +25,9 @@
         android:layout_marginTop="6dp"
         android:layout_marginBottom="18dp"
         android:gravity="center"
-        android:text="Tap a day to see its meals"
-        android:textColor="#78836E"
+        android:text="@string/your_calories_and_weight_over"
+        android:textColor="@color/mealzy_muted"
         android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/tvHistoryEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
-        android:gravity="center"
-        android:text="No meals logged yet. Your meal history will appear here."
-        android:textColor="#78836E"
-        android:textSize="14sp"
-        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHistory"
@@ -46,14 +36,23 @@
         android:layout_weight="1" />
 
     <Button
+        android:id="@+id/btnHistoryOlder"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/history_older"
+        android:textColor="@color/mealzy_green"
+        android:visibility="gone" />
+
+    <Button
         android:id="@+id/btnHistoryBack"
         android:layout_width="match_parent"
         android:layout_height="55dp"
         android:layout_marginTop="14dp"
-        android:backgroundTint="#648F0B"
-        android:stateListAnimator="@null"
-        android:text="BACK"
-        android:textColor="#FFFFFF"
+        android:backgroundTint="@color/mealzy_action"
+        android:text="@string/infos_back_cd"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
         android:textSize="15sp"
         android:textStyle="bold" />
 

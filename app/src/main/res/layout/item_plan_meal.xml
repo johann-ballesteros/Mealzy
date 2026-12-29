@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,13 +11,14 @@
     android:padding="12dp">
 
     <TextView
+        android:importantForAccessibility="no"
         android:id="@+id/tvPlanIcon"
         android:layout_width="44dp"
         android:layout_height="44dp"
         android:background="@drawable/bg_circle"
         android:backgroundTint="@color/mealzy_mint_soft"
         android:gravity="center"
-        android:text="🍽️"
+        tools:text="🍽️"
         android:textSize="22sp" />
 
     <LinearLayout
@@ -31,7 +33,7 @@
             android:id="@+id/tvPlanName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Meal name"
+            tools:text="Meal name"
             android:textColor="@color/mealzy_text"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -41,7 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="0 kcal"
+            tools:text="0 kcal"
             android:textColor="@color/mealzy_green"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -50,15 +52,14 @@
     <Button
         android:id="@+id/btnPlanConsume"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:backgroundTint="@color/mealzy_green"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
+        android:layout_height="48dp"
+        android:backgroundTint="@color/mealzy_action"
+        android:insetTop="6dp"
+        android:insetBottom="6dp"
         android:minWidth="0dp"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:stateListAnimator="@null"
-        android:text="Consume"
+        android:text="@string/consume"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="12sp"
@@ -67,19 +68,23 @@
 
     <ImageButton
         android:id="@+id/btnPlanEdit"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Edit meal"
-        android:src="@android:drawable/ic_menu_edit"
+        android:contentDescription="@string/edit_meal"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_edit"
         app:tint="@color/mealzy_green" />
 
     <ImageButton
         android:id="@+id/btnPlanDelete"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Delete meal"
-        android:src="@android:drawable/ic_menu_delete"
+        android:contentDescription="@string/delete_meal"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_trash"
         app:tint="@color/mealzy_danger" />
 </LinearLayout>

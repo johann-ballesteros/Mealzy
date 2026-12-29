@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "1053824100466",
-    "project_id": "simpleauthentication-66a0c",
-    "storage_bucket": "simpleauthentication-66a0c.firebasestorage.app"
+    "project_number": "812216865983",
+    "project_id": "mealzy-583df",
+    "storage_bucket": "mealzy-583df.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1053824100466:android:6c02ac68d60cdc4be47aeb",
+        "mobilesdk_app_id": "1:812216865983:android:dedb932816737a02cd620a",
         "android_client_info": {
-          "package_name": "com.example.simpleauthentication"
+          "package_name": "com.mealzy.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCrdQcUJpYCbEviZIDH50YYEsttn3KDxMc"
+          "current_key": "AIzaSyB2DIg5uGutYpXcGXumg6frAOQ07Z8qdn8"
         }
       ],
       "services": {

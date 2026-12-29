@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9F3"
+    android:background="@color/mealzy_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -18,7 +18,7 @@
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="#E3FFA0"
+            app:cardBackgroundColor="@color/mealzy_auth_card"
             app:cardCornerRadius="30dp"
             app:cardElevation="8dp">
 
@@ -34,101 +34,117 @@
                     android:layout_height="90dp"
                     android:src="@drawable/mealzy_logo_wordmark_horizontal"
                     android:scaleType="fitCenter"
-                    android:contentDescription="Mealzy Salad Logo"/>
+                    android:contentDescription="@string/mealzy_logo"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Create Account"
+                    android:text="@string/create_account"
+                    android:accessibilityHeading="true"
                     android:textSize="25sp"
                     android:textStyle="bold"
-                    android:textColor="#26351F"
+                    android:textColor="@color/mealzy_text"
                     android:layout_marginTop="8dp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Join Mealzy and start your healthy journey"
+                    android:text="@string/join_mealzy_and_start_your"
                     android:textSize="12sp"
-                    android:textColor="#64734F"
+                    android:textColor="@color/mealzy_muted"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="24dp"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegFullName"
+                    android:autofillHints="name"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/bg_login_input"
-                    android:drawableStart="@android:drawable/ic_menu_myplaces"
+                    android:drawableStart="@drawable/ic_user"
+                    android:drawableTint="@color/mealzy_green"
                     android:drawablePadding="12dp"
-                    android:hint="Full Name"
+                    android:hint="@string/full_name"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textPersonName"
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegEmail"
+                    android:autofillHints="emailAddress"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
-                    android:drawableStart="@android:drawable/ic_dialog_email"
+                    android:drawableStart="@drawable/ic_mail"
+                    android:drawableTint="@color/mealzy_green"
                     android:drawablePadding="12dp"
-                    android:hint="Email Address"
+                    android:hint="@string/email_address"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textEmailAddress"
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegUsername"
+                    android:autofillHints="username"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
-                    android:drawableStart="@android:drawable/ic_menu_myplaces"
+                    android:drawableStart="@drawable/ic_at"
+                    android:drawableTint="@color/mealzy_green"
                     android:drawablePadding="12dp"
-                    android:hint="Username"
+                    android:hint="@string/username"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="text"
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegPassword"
+                    android:autofillHints="password"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
-                    android:drawableStart="@android:drawable/ic_lock_lock"
+                    android:drawableStart="@drawable/ic_lock"
+                    android:drawableTint="@color/mealzy_green"
                     android:drawablePadding="12dp"
-                    android:hint="Password"
+                    android:hint="@string/password"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textPassword"
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etConfirmPassword"
+                    android:autofillHints="password"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
-                    android:drawableStart="@android:drawable/ic_lock_lock"
+                    android:drawableStart="@drawable/ic_lock"
+                    android:drawableTint="@color/mealzy_green"
                     android:drawablePadding="12dp"
-                    android:hint="Confirm Password"
+                    android:hint="@string/confirm_password"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textPassword"
                     android:singleLine="true"/>
@@ -144,47 +160,63 @@
                         android:id="@+id/cbTerms"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:buttonTint="#648F0B"
-                        android:text="I agree to the"
-                        android:textColor="#26351F"
+                        android:buttonTint="@color/mealzy_green_bright"
+                        android:text="@string/i_agree_to_the"
+                        android:textColor="@color/mealzy_text"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvTermsLink"
+                        android:gravity="center"
+                        android:minHeight="48dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:text="@string/terms_link"
-                        android:textColor="#4F7942"
+                        android:textColor="@color/mealzy_green"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
 
                 </LinearLayout>
 
+                <TextView
+                    android:id="@+id/tvPrivacyLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/privacy_link"
+                    android:textColor="@color/mealzy_green"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
                 <Button
                     android:id="@+id/btnRegister"
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
                     android:layout_marginTop="10dp"
-                    android:text="CREATE ACCOUNT"
+                    android:text="@string/create_account_caps"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#648F0B"
-                    android:stateListAnimator="@null"/>
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/mealzy_action_bright"/>
 
                 <TextView
                     android:id="@+id/tvLogin"
+                    android:gravity="center"
+                    android:minHeight="48dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Already have an account? Login"
+                    android:text="@string/already_have_an_account_login"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textColor="#4F7942"
+                    android:textColor="@color/mealzy_green"
                     android:clickable="true"
                     android:focusable="true"/>
 

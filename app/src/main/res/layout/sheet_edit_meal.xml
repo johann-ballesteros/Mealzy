@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sheet">
@@ -34,7 +35,7 @@
                 android:background="@drawable/bg_circle"
                 android:backgroundTint="@color/mealzy_mint_soft"
                 android:gravity="center"
-                android:text="🍽️"
+                tools:text="🍽️"
                 android:textSize="26sp" />
 
             <LinearLayout
@@ -48,7 +49,7 @@
                     android:id="@+id/tvEditTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Edit meal"
+                    android:text="@string/edit_meal"
                     android:textColor="@color/mealzy_green"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -58,7 +59,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
-                    android:text="Thursday, Dec 10"
+                    tools:text="Thursday, Dec 10"
                     android:textColor="@color/mealzy_text"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -73,18 +74,19 @@
                 android:paddingTop="4dp"
                 android:paddingEnd="10dp"
                 android:paddingBottom="4dp"
-                android:text="Planned"
+                tools:text="Planned"
                 android:textColor="@color/mealzy_green"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Name -->
         <TextView
+            android:labelFor="@+id/etEditMealName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Meal name"
+            android:text="@string/meal_name"
             android:textColor="@color/mealzy_text"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -95,7 +97,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_field"
-            android:hint="Food name"
+            android:hint="@string/food_name"
             android:importantForAutofill="no"
             android:inputType="textCapWords"
             android:paddingStart="16dp"
@@ -111,64 +113,93 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Meal type"
+            android:text="@string/meal_type"
             android:textColor="@color/mealzy_text"
             android:textSize="13sp"
             android:textStyle="bold" />
 
         <LinearLayout
+            android:baselineAligned="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:orientation="horizontal">
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditBreakfast"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
                 android:gravity="center"
-                android:text="Breakfast"
+                android:text="@string/breakfast"
                 android:textColor="@color/mealzy_green"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditLunch"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
                 android:gravity="center"
-                android:text="Lunch"
+                android:text="@string/lunch"
                 android:textColor="@color/mealzy_green"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditDinner"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
                 android:gravity="center"
-                android:text="Dinner"
+                android:text="@string/dinner"
                 android:textColor="@color/mealzy_green"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditSnacks"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
                 android:gravity="center"
-                android:text="Snacks"
+                android:text="@string/snacks"
                 android:textColor="@color/mealzy_green"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -186,41 +217,44 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Quantity"
+                android:text="@string/quantity"
                 android:textColor="@color/mealzy_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnEditQtyMinus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:contentDescription="@string/less"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_circle"
                 android:backgroundTint="@color/mealzy_mint"
                 android:gravity="center"
-                android:text="−"
+                android:text="@string/symbol_minus"
                 android:textColor="@color/mealzy_green"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:accessibilityLiveRegion="polite"
                 android:id="@+id/tvEditQtyCount"
                 android:layout_width="64dp"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="×1"
+                tools:text="×1"
                 android:textColor="@color/mealzy_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnEditQtyPlus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:contentDescription="@string/more"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_circle"
                 android:backgroundTint="@color/mealzy_mint"
                 android:gravity="center"
-                android:text="+"
+                android:text="@string/symbol_plus"
                 android:textColor="@color/mealzy_green"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -228,10 +262,11 @@
 
         <!-- Calories -->
         <TextView
+            android:labelFor="@+id/etEditMealKcal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Calories (kcal)"
+            android:text="@string/calories_kcal"
             android:textColor="@color/mealzy_text"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -242,7 +277,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_field"
-            android:hint="0"
+            android:hint="@string/hint_0"
             android:importantForAutofill="no"
             android:inputType="number"
             android:paddingStart="16dp"
@@ -266,18 +301,28 @@
                 android:id="@+id/tvEditTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="= 0 kcal"
+                tools:text="= 0 kcal"
                 android:textColor="@color/mealzy_text"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:accessibilityLiveRegion="polite"
                 android:id="@+id/tvEditDelta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
                 android:textColor="@color/mealzy_muted"
                 android:textSize="12sp" />
+            <TextView
+                android:id="@+id/tvEditMacros"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                tools:text="Protein 0 g · Carbs 0 g · Fat 0 g"
+                android:textColor="@color/mealzy_green"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <Button
@@ -288,8 +333,7 @@
             android:background="@drawable/bg_btn_gradient"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:stateListAnimator="@null"
-            android:text="SAVE CHANGES"
+            android:text="@string/save_changes"
             android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -304,8 +348,7 @@
             android:backgroundTint="@color/mealzy_coral_tint"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:stateListAnimator="@null"
-            android:text="Delete meal"
+            android:text="@string/delete_meal"
             android:textAllCaps="false"
             android:textColor="@color/mealzy_danger"
             android:textSize="15sp"

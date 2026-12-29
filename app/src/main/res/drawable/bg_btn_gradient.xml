@@ -18,9 +18,9 @@
                         <shape android:shape="rectangle">
                             <gradient
                                 android:angle="315"
-                                android:centerColor="#5A9632"
-                                android:endColor="#3C7430"
-                                android:startColor="#79B340" />
+                                android:centerColor="@color/button_center"
+                                android:endColor="@color/button_end"
+                                android:startColor="@color/button_start" />
                             <corners android:radius="100dp" />
                         </shape>
                     </item>
@@ -30,7 +30,7 @@
                                 android:angle="270"
                                 android:centerColor="#0AFFFFFF"
                                 android:endColor="#00FFFFFF"
-                                android:startColor="#33FFFFFF" />
+                                android:startColor="#0DFFFFFF" />
                             <corners android:radius="100dp" />
                         </shape>
                     </item>

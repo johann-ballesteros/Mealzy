@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark mode. A color that is missing here is the same in both modes. -->
+<resources>
+    <color name="mealzy_bg">#12180F</color>
+    <color name="mealzy_text">#E6EDDF</color>
+    <color name="mealzy_muted">#A9B79C</color>
+    <color name="mealzy_muted_light">#94A288</color>
+    <color name="mealzy_green">#9ACB88</color>
+    <color name="mealzy_green_bright">#B2D65A</color>
+    <color name="mealzy_mint">#2F4428</color>
+    <color name="mealzy_mint_soft">#25331F</color>
+    <color name="mealzy_stroke">#33402C</color>
+    <color name="mealzy_hero_start">#2F5428</color>
+    <color name="mealzy_hero_end">#476F22</color>
+    <color name="mealzy_danger">#FF9C92</color>
+    <color name="mealzy_amber_tint">#42331A</color>
+    <color name="mealzy_teal">#6CC7C0</color>
+    <color name="mealzy_teal_tint">#1D3B39</color>
+    <color name="mealzy_coral">#F0937F</color>
+    <color name="mealzy_coral_tint">#47261F</color>
+    <color name="mealzy_orange_dark">#FFB166</color>
+    <color name="chart_calories">#8DB83A</color>
+    <color name="chart_weight">#4FB3AC</color>
+    <color name="mealzy_surface">#1D261A</color>
+    <color name="mealzy_action">#4F7942</color>
+    <color name="mealzy_action_bright">#557A0A</color>
+    <color name="mealzy_danger_action">#B3261E</color>
+    <color name="mealzy_on_green">#12180F</color>
+    <color name="mealzy_on_hero">#E4F1DD</color>
+    <color name="button_start">#4F7F2C</color>
+    <color name="button_center">#477729</color>
+    <color name="button_end">#356A2B</color>
+    <color name="mealzy_inverse">#3B4A34</color>
+    <color name="mealzy_lime_tint">#3A4A1C</color>
+    <color name="mealzy_nav_active">#B7DDA8</color>
+    <color name="mealzy_auth_card">#26331A</color>
+    <color name="mealzy_auth_field">#12180F</color>
+    <color name="mealzy_warning">#3D3418</color>
+    <color name="mealzy_warning_stroke">#6B5B26</color>
+    <color name="mealzy_warning_text">#F2D37A</color>
+</resources>

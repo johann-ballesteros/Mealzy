@@ -3,7 +3,6 @@
 
     <!-- Infos: shared -->
     <string name="infos_back_cd">Back</string>
-    <string name="infos_logo_cd">Mealzy logo</string>
     <string name="infos_step_default">1 / 6</string>
     <string name="infos_check">✓</string>
     <string name="infos_dash">—</string>
@@ -60,7 +59,6 @@
     <string name="infos_sum_note">Your target is below the recommended minimum. Please consult a doctor or a registered nutritionist-dietitian.</string>
 
     <!-- Weight-loss warning dialog -->
-    <string name="weight_warning_icon">⚠️</string>
     <string name="weight_warning_title">Beyond safe weight loss</string>
     <string name="weight_warning_message">Your chosen pace sets a daily target of %1$s kcal, below the %2$s kcal minimum Mealzy recommends.</string>
     <string name="weight_warning_advice">We advise consulting a doctor or a registered nutritionist-dietitian before continuing.</string>
@@ -68,4 +66,245 @@
     <string name="weight_warning_cancel">Go back</string>
 
     <string name="terms_link"><u>Terms of Service</u></string>
+
+    <string name="privacy_link"><u>How Mealzy handles your data</u></string>
+
+    <string name="history_empty">No meals logged in the last %1$d days. Meals you mark as consumed will appear here.</string>
+    <string name="history_older">Show older days</string>
+
+    <string name="goal_block_under_age">Weight-loss goals are only available from age %1$d. You can choose to maintain or gain weight, or talk to a doctor or registered nutritionist-dietitian.</string>
+    <string name="goal_block_too_low">This pace would put you under %1$d kcal a day, which isn\'t safe without medical supervision. Please choose a slower pace or another goal.</string>
+
+    <string name="chart_empty">No data yet</string>
+    <string name="meal_kcal_range">Enter calories from 1 to %1$s</string>
+
+    <!-- activity_about -->
+    <string name="about">ABOUT</string>
+    <string name="about_mealzy">Mealzy helps you eat well and live well. Set your goal, get a personalized daily calorie target, plan your day, and log what you eat to stay on track.</string>
+    <string name="how_calories_are_calculated">HOW CALORIES ARE CALCULATED</string>
+    <string name="about_calories_1">1. Basal metabolic rate (BMR) is estimated with the Mifflin-St Jeor equation, using your weight, height, age and gender.</string>
+    <string name="about_calories_2">2. Your maintenance calories are your BMR multiplied by an activity factor: Sedentary 1.2, Lightly Active 1.375, Moderately Active 1.55, Active 1.725, Very Active 1.9.</string>
+    <string name="about_calories_3">3. Your pace is applied on top of maintenance. About 1,100 kcal per day equals 1 kg per week, so losing weight subtracts calories and gaining weight adds them.</string>
+    <string name="about_calories_4">4. Mealzy recommends a weight-loss target of at least 1,200 kcal per day for women or 1,500 kcal per day for men. You can choose a pace that goes below this, but you will be asked to confirm. The National Nutrition Council (NNC) does not recommend fad diets for weight loss, as they may pose potential health risks, so please consult a doctor or registered nutritionist-dietitian first.</string>
+    <string name="these_numbers_are_estimates_and">These numbers are estimates and not medical advice.</string>
+    <string name="back">BACK</string>
+
+    <!-- activity_edit_profile -->
+    <string name="edit_profile">Edit Profile</string>
+    <string name="keep_your_personal_information_updated">Keep your personal information updated</string>
+    <string name="personal_information">PERSONAL INFORMATION</string>
+    <string name="full_name">Full Name</string>
+    <string name="enter_your_name">Enter your name</string>
+    <string name="age">Age</string>
+    <string name="enter_your_age">Enter your age</string>
+    <string name="gender">Gender</string>
+    <string name="body_information">BODY INFORMATION</string>
+    <string name="current_weight_kg">Current Weight (kg)</string>
+    <string name="enter_your_current_weight">Enter your current weight</string>
+    <string name="enter_your_height">Enter your height</string>
+    <string name="weekly_speed">Weekly Speed</string>
+    <string name="custom_pace_in_kg_week">Custom pace in kg/week (e.g. 0.4)</string>
+    <string name="activity_information">ACTIVITY INFORMATION</string>
+    <string name="activity_level">Activity Level</string>
+    <string name="save_changes">SAVE CHANGES</string>
+    <string name="mealzy_your_healthy_lifestyle">MEALZY • YOUR HEALTHY LIFESTYLE</string>
+
+    <!-- activity_history -->
+    <string name="history">History</string>
+    <string name="your_calories_and_weight_over">Your calories and weight over time</string>
+
+    <!-- activity_home -->
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="kcal_eaten">kcal eaten</string>
+    <string name="remaining">REMAINING</string>
+    <string name="kcal_left">kcal left</string>
+    <string name="daily_goal">Daily goal</string>
+    <string name="daily_motivation">DAILY MOTIVATION</string>
+    <string name="meals">Meals</string>
+    <string name="no_meals_illustration">No meals illustration</string>
+    <string name="no_meals_logged_yet">No meals logged yet!</string>
+    <string name="add_your_first_meal_to">Add your first meal to get started.</string>
+    <string name="add_meal">"+  Add Meal"</string>
+
+    <!-- activity_login -->
+    <string name="mealzy_logo">Mealzy logo</string>
+    <string name="welcome_to_mealzy">Welcome to Mealzy</string>
+    <string name="your_healthy_lifestyle_starts_here">Your healthy lifestyle starts here</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="login">LOGIN</string>
+    <string name="dont_have_an_account_sign">Don\'t have an account? Sign Up</string>
+
+    <!-- activity_planner -->
+    <string name="plan_your_meals">Plan your meals</string>
+    <string name="search">Search</string>
+    <string name="search_any_food">Search any food…</string>
+    <string name="add_custom">+ Custom</string>
+    <string name="meal_types">Meal Types</string>
+    <string name="emoji_breakfast" translatable="false">🍳</string>
+    <string name="breakfast">Breakfast</string>
+    <string name="emoji_lunch" translatable="false">🥗</string>
+    <string name="lunch">Lunch</string>
+    <string name="emoji_dinner" translatable="false">🍲</string>
+    <string name="dinner">Dinner</string>
+    <string name="emoji_snacks" translatable="false">🍎</string>
+    <string name="snacks">Snacks</string>
+    <string name="meals_for_this_day">Meals for this day</string>
+    <string name="no_meals_for_this_day">No meals for this day yet. Pick a food below and tap + to plan it.</string>
+    <string name="popular_foods">Popular foods</string>
+    <string name="load_more">Load more</string>
+
+    <!-- activity_privacy -->
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="what_mealzy_knows_about_you">What Mealzy knows about you, and why</string>
+    <string name="privacy_heading_1">1. WHAT MEALZY STORES</string>
+    <string name="privacy_body_1">Your name, email, username, gender, age, height, weight, activity level, goal, weight log and the meals you add. Your password is handled by Firebase Authentication, and Mealzy never sees it after you sign in.</string>
+    <string name="privacy_heading_2">2. WHY</string>
+    <string name="privacy_body_2">Only to run the app: to work out your calorie goal and to show your meals, totals and trends. There are no ads or analytics, and your data is not sold.</string>
+    <string name="privacy_heading_3">3. WHERE IT IS KEPT</string>
+    <string name="privacy_body_3">In Google Firebase, which stores and protects it for Mealzy. Security rules let only your own account read or change your data. A copy stays on your phone so the app works offline.</string>
+    <string name="privacy_heading_4">4. FOOD SEARCH</string>
+    <string name="privacy_body_4">When you search for a food online, the words you type go to USDA FoodData Central, a public food database run by the U.S. government. Like any website, it can see your internet (IP) address. Your name, email and profile are not sent.</string>
+    <string name="privacy_heading_5">5. YOUR CHOICES</string>
+    <string name="privacy_body_5">You can change your details at any time under Edit Profile, and delete single meals and weights. Delete account on the Profile page permanently removes your account, profile, meals and weight log.</string>
+    <string name="privacy_heading_6">6. HEALTH NOTE</string>
+    <string name="privacy_body_6">Age, height and weight are personal health information. Only enter what you are comfortable storing.</string>
+    <string name="privacy_heading_7">7. CONTACT AND CHANGES</string>
+    <string name="privacy_body_7">Questions or requests? Open an issue on Mealzy\'s GitHub page, and leave personal details out of it. If this policy changes, the new version will appear here.</string>
+
+    <!-- activity_profile -->
+    <string name="profile">Profile</string>
+    <string name="kcal_day">kcal / day</string>
+    <string name="current_kg">current kg</string>
+    <string name="goal">goal</string>
+    <string name="account">ACCOUNT</string>
+    <string name="change_password">Change Password</string>
+    <string name="weight">Weight</string>
+    <string name="history_and_charts">History &amp; Charts</string>
+    <string name="appearance">Appearance</string>
+    <string name="information">Information</string>
+    <string name="terms_of_service">Terms of Service</string>
+    <string name="log_out">Log Out</string>
+    <string name="delete_account">Delete account</string>
+
+    <!-- activity_register -->
+    <string name="create_account">Create Account</string>
+    <string name="join_mealzy_and_start_your">Join Mealzy and start your healthy journey</string>
+    <string name="email_address">Email Address</string>
+    <string name="username">Username</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="i_agree_to_the">I agree to the</string>
+    <string name="create_account_caps">CREATE ACCOUNT</string>
+    <string name="already_have_an_account_login">Already have an account? Login</string>
+
+    <!-- activity_splash -->
+    <string name="plan_smart_eat_better">Plan Smart. Eat Better.</string>
+
+    <!-- activity_terms -->
+    <string name="please_read_before_using_mealzy">Please read before using Mealzy</string>
+    <string name="terms_heading_1">1. ACCEPTANCE</string>
+    <string name="terms_body_1">By creating an account or using Mealzy, you agree to these terms. If you do not agree, please do not use the app.</string>
+    <string name="terms_heading_2">2. YOUR ACCOUNT</string>
+    <string name="terms_body_2">You are responsible for keeping your login details secure and for the accuracy of the information you provide, such as your age, weight and height.</string>
+    <string name="terms_heading_3">3. NOT MEDICAL ADVICE</string>
+    <string name="terms_body_3">Calorie targets and food values in Mealzy are estimates for general guidance only. They are not medical or dietary advice. Consult a qualified professional before making major changes to your diet or exercise.</string>
+    <string name="terms_heading_4">4. NUTRITION GUIDANCE</string>
+    <string name="terms_body_4">Mealzy recommends a daily calorie target of at least 1,200 kcal for women and 1,500 kcal for men when losing weight. You may choose a pace that goes below this, but you do so at your own risk and will be asked to confirm. The National Nutrition Council (NNC) of the Philippines does not recommend fad diets for weight loss, as they may pose potential health risks. Please consult a doctor or a registered nutritionist-dietitian before following a very low-calorie plan.</string>
+    <string name="terms_heading_5">5. YOUR DATA</string>
+    <string name="terms_body_5">Your profile and meal logs are stored securely with Firebase and are used only to provide the app\'s features. You can update your information or delete your account at any time from the Profile page. The Privacy Policy there explains what is stored.</string>
+    <string name="terms_heading_6">6. ACCEPTABLE USE</string>
+    <string name="terms_body_6">Do not misuse the app, attempt to access other users\' data, or interfere with its operation.</string>
+    <string name="terms_heading_7">7. CHANGES</string>
+    <string name="terms_body_7">These terms may be updated as Mealzy changes. Continued use of the app means you accept the updated terms.</string>
+
+    <!-- activity_weight -->
+    <string name="log_weight">Log weight</string>
+
+    <!-- dialog_change_password -->
+    <string name="change_password_text">Change password</string>
+    <string name="confirm_your_current_password_then">Confirm your current password, then choose a new one.</string>
+    <string name="current_password">Current password</string>
+    <string name="new_password">New password</string>
+    <string name="confirm_new_password">Confirm new password</string>
+    <string name="update_password">Update password</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- dialog_custom_meal -->
+    <string name="add_custom_meal_text">Add custom meal</string>
+    <string name="food_name">Food name</string>
+    <string name="e_g_chicken_sandwich">e.g. Chicken sandwich</string>
+    <string name="calories_kcal">Calories (kcal)</string>
+    <string name="e_g_350">e.g. 350</string>
+    <string name="macros_in_grams_optional">Macros in grams (optional)</string>
+    <string name="protein">Protein</string>
+    <string name="carbs">Carbs</string>
+    <string name="fat">Fat</string>
+    <string name="add_meal_text">Add meal</string>
+
+    <!-- item_food -->
+    <string name="add_food">Add food</string>
+    <string name="symbol_plus" translatable="false">+</string>
+
+    <!-- item_plan_meal -->
+    <string name="consume">Consume</string>
+    <string name="edit_meal">Edit meal</string>
+    <string name="delete_meal">Delete meal</string>
+
+    <!-- item_theme_option -->
+    <string name="selected">Selected</string>
+
+    <!-- item_weight -->
+    <string name="delete_entry">Delete entry</string>
+
+    <!-- layout_bottom_nav -->
+    <string name="home">Home</string>
+    <string name="plan_meals">Plan Meals</string>
+
+    <!-- sheet_edit_meal -->
+    <string name="meal_name">Meal name</string>
+    <string name="meal_type">Meal type</string>
+    <string name="quantity">Quantity</string>
+    <string name="symbol_minus" translatable="false">−</string>
+    <string name="hint_0" translatable="false">0</string>
+
+    <!-- sheet_log_weight -->
+    <string name="log_your_weight">Log your weight</string>
+    <string name="date">Date</string>
+    <string name="hint_60" translatable="false">60</string>
+    <string name="save_weight">Save weight</string>
+
+    <!-- sheet_quantity -->
+    <string name="amount_grams">Amount (grams)</string>
+    <string name="hint_100" translatable="false">100</string>
+    <string name="hint_1" translatable="false">1</string>
+    <string name="add_to_plan">ADD TO PLAN</string>
+
+    <!-- view_history_header -->
+    <string name="previous_week">Previous week</string>
+    <string name="calories_per_day">Calories per day</string>
+    <string name="next_week">Next week</string>
+    <string name="days">Days</string>
+    <string name="tap_a_day_to_see">Tap a day to see its meals</string>
+
+    <!-- view_weight_header -->
+    <string name="log_your_weight_to_see">Log your weight to see how it changes over time. Mealzy can then keep your calorie goal up to date.</string>
+    <string name="entries">Entries</string>
+
+    <string name="app_version">Version %1$s</string>
+    <string name="less">Decrease quantity</string>
+    <string name="more">Increase quantity</string>
+    <!-- Spoken by screen readers, so that each button says what it acts on -->
+    <string name="consume_named">Consume %1$s</string>
+    <string name="consumed_named">%1$s, consumed</string>
+    <string name="edit_named">Edit %1$s</string>
+    <string name="delete_named">Delete %1$s</string>
+    <string name="add_named">Add %1$s</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <plurals name="foods_found">
+        <item quantity="one">%d match</item>
+        <item quantity="other">%d matches</item>
+    </plurals>
+    <string name="no_foods_found">No matches. Tap here to add it as a custom meal.</string>
 </resources>

@@ -12,7 +12,8 @@
     <!-- Floating rounded bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:background="@drawable/bg_nav_bar"
         android:elevation="10dp"
         android:gravity="center"
@@ -20,6 +21,7 @@
 
         <!-- Home -->
         <LinearLayout
+            android:minHeight="68dp"
             android:id="@+id/btnMealPlan"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -34,22 +36,24 @@
                 android:id="@+id/ivNavMealPlan"
                 android:layout_width="40dp"
                 android:layout_height="32dp"
-                android:contentDescription="Home"
+                android:contentDescription="@null"
                 android:padding="4dp"
                 android:src="@drawable/ic_nav_home" />
 
             <TextView
+                android:gravity="center"
                 android:id="@+id/tvNavMealPlan"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Home"
-                android:textColor="@color/mealzy_muted_light"
+                android:text="@string/home"
+                android:textColor="@color/mealzy_muted"
                 android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Plan Meals (orange "+" tile) -->
         <LinearLayout
+            android:minHeight="68dp"
             android:id="@+id/btnLogMeal"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -66,22 +70,24 @@
                 android:layout_height="32dp"
                 android:background="@drawable/bg_nav_plus"
                 android:backgroundTint="@color/mealzy_orange"
-                android:contentDescription="Plan meals"
+                android:contentDescription="@null"
                 android:padding="4dp"
                 android:src="@drawable/ic_nav_plus" />
 
             <TextView
+                android:gravity="center"
                 android:id="@+id/tvNavLogMeal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Plan Meals"
-                android:textColor="@color/mealzy_orange"
+                android:text="@string/plan_meals"
+                android:textColor="@color/mealzy_orange_dark"
                 android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Profile -->
         <LinearLayout
+            android:minHeight="68dp"
             android:id="@+id/btnProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -96,17 +102,18 @@
                 android:id="@+id/ivNavProfile"
                 android:layout_width="40dp"
                 android:layout_height="32dp"
-                android:contentDescription="Profile"
+                android:contentDescription="@null"
                 android:padding="4dp"
                 android:src="@drawable/ic_nav_profile" />
 
             <TextView
+                android:gravity="center"
                 android:id="@+id/tvNavProfile"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Profile"
-                android:textColor="@color/mealzy_muted_light"
+                android:text="@string/profile"
+                android:textColor="@color/mealzy_muted"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>

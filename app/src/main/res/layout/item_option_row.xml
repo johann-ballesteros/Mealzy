@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
@@ -11,13 +12,14 @@
     android:padding="14dp">
 
     <TextView
+        android:importantForAccessibility="no"
         android:id="@+id/tvOptIcon"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_circle"
         android:backgroundTint="@color/mealzy_mint_soft"
         android:gravity="center"
-        android:text="🙂"
+        tools:text="🙂"
         android:textSize="20sp" />
 
     <LinearLayout
@@ -31,7 +33,7 @@
             android:id="@+id/tvOptTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Option"
+            tools:text="Option"
             android:textColor="@color/mealzy_text"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -41,20 +43,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Description"
+            tools:text="Description"
             android:textColor="@color/mealzy_muted"
             android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
+        android:importantForAccessibility="no"
         android:id="@+id/tvOptCheck"
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_marginStart="8dp"
         android:background="@drawable/bg_circle"
-        android:backgroundTint="@color/mealzy_green"
+        android:backgroundTint="@color/mealzy_action"
         android:gravity="center"
-        android:text="✓"
+        android:text="@string/infos_check"
         android:textColor="@color/white"
         android:textSize="13sp"
         android:textStyle="bold"

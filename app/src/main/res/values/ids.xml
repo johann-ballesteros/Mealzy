@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a view shows right now, so that it animates from there -->
+    <item name="motion_value" type="id" />
+    <item name="motion_animator" type="id" />
+</resources>

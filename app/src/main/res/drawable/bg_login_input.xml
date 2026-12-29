@@ -3,7 +3,7 @@
     android:shape="rectangle">
 
 
-    <solid android:color="#FFFFFF"/>
+    <solid android:color="@color/mealzy_auth_field"/>
 
 
     <corners android:radius="25dp"/>

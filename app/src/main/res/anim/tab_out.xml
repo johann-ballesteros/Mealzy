@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Going back: the closing tab fades away over the one below -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/tab_fade_ms"
+    android:fromAlpha="1"
+    android:toAlpha="0" />

@@ -1,0 +1,4 @@
+<resources>
+    <!-- Tells test builds apart from the released app on the same phone. -->
+    <string name="app_name">Mealzy v2 test</string>
+</resources>

@@ -16,6 +16,7 @@ Releases: `docs/RELEASING.md`. The signing key exists only as secrets of the Git
 ## Structure
 - `data/`: repositories behind interfaces (`suspend`/`Flow`); `domain/`: pure calculations; `ui/<screen>/`: Activity + ViewModel.
 - `AppContainer` builds the shared objects; screens get them with `screenViewModel { }`.
+- `site/`: the website (plain HTML/CSS/JS), published by `pages.yml`. `site.js` repeats the formula and limits from `domain/` and the list from `LocalFoods`: change both together. Its download links name the APK version.
 - Activities only render a `StateFlow` state and show events. Turn typed goals into targets with `GoalPlanner` only.
 - Tests use the fakes in `app/src/test/.../Fakes.kt`. Screen tests run on Robolectric and save pictures to `app/build/screenshots`.
 

@@ -2,6 +2,8 @@
 
 An Android app that works out your daily calorie goal, helps you plan meals around it, and shows how you are doing. It knows common Filipino dishes offline and finds everything else in the USDA food database.
 
+**[Visit the website](https://mealzy-app.vercel.app/)** to try the calorie goal calculator and download the app.
+
 <p>
   <img src="docs/images/home.webp" width="190" alt="Home: calories eaten and left today, with protein, carbs and fat">
   <img src="docs/images/planner.webp" width="190" alt="Planner: choose a meal type, search for food and plan it">

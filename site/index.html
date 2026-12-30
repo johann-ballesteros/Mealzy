@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mealzy · plan your meals around your goal</title>
+  <meta name="description" content="Mealzy is a free Android app that works out your daily calorie goal and helps you plan meals around it, from tapsilog to turon.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mealzy-app.vercel.app/">
+  <meta property="og:title" content="Mealzy · plan your meals around your goal">
+  <meta property="og:description" content="A free Android app that works out your daily calorie goal and helps you plan meals around it.">
+  <meta property="og:image" content="https://mealzy-app.vercel.app/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#BFE6EE">
+  <link rel="icon" href="img/icon.png" type="image/png">
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Every drawing on the page. Dishes share one 160 x 120 frame. -->
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="plate" viewBox="0 0 160 120"><ellipse cx="80" cy="78" rx="76" ry="36" fill="#C9D3C0"/><ellipse cx="80" cy="73" rx="76" ry="36" fill="#fff"/><ellipse cx="80" cy="72" rx="58" ry="26" fill="#EEF3E8"/></symbol>
+  <symbol id="d-silog" viewBox="0 0 160 120"><use href="#plate"/><path d="M28 70c0-26 14-40 32-40s32 14 32 40c0 9-14 14-32 14s-32-5-32-14z" fill="#FFF7DF"/><path d="M44 46l5 3M58 40l6 1M70 52l5-3M50 62l6 1M66 66l5-3M38 62l4-3" stroke="#E0B45A" stroke-width="4" stroke-linecap="round"/><path d="M88 58c4-14 20-16 30-10 12-2 22 8 18 18-3 9-14 12-24 10-12 4-28-4-24-18z" fill="#fff" stroke="#E6E2D2" stroke-width="2"/><ellipse cx="112" cy="60" rx="12" ry="9.500" fill="#FFB52E"/><path d="M106 57c2-3 6-4 9-3" stroke="#FFE09A" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M62 80c6-8 18-6 24-1 5 5 0 12-9 12s-20-3-15-11z" fill="#8A3F22"/><path d="M80 84c6-7 20-6 25 0 4 6-3 11-12 10s-17-4-13-10z" fill="#A64E2A"/><path d="M68 83c5-2 10-2 14 1M88 87c4-2 8-2 12 0" stroke="#C9713F" stroke-width="2.500" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="d-soup" viewBox="0 0 160 120"><path d="M8 56h144c0 34-28 56-72 56S8 90 8 56z" fill="#E2703A"/><path d="M20 84c10 18 32 28 60 28s50-10 60-28c-14 10-34 15-60 15s-46-5-60-15z" fill="#C2561F"/><ellipse cx="80" cy="56" rx="72" ry="27" fill="#F39A5F"/><ellipse cx="80" cy="57" rx="63" ry="21" fill="#EBCF8C"/><path d="M38 54c2-9 16-12 26-7 7 4 5 13-3 15-11 3-25 1-23-8z" fill="#C98363"/><path d="M42 52c5-4 12-5 19-2" stroke="#F0C2A6" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="94" cy="66" rx="14" ry="7" fill="#fff"/><ellipse cx="94" cy="65" rx="8" ry="3.500" fill="#EDF1E4"/><path d="M84 46c8-14 26-14 36-4-8 10-24 14-36 4z" fill="#4E9A45"/><path d="M88 46c10-2 20-4 30-3" stroke="#8CC96F" stroke-width="2.500" fill="none"/><path d="M112 58c8-6 18-4 22 0-6 6-16 7-22 0z" fill="#D9412F"/></symbol>
+  <symbol id="d-stew" viewBox="0 0 160 120"><use href="#plate"/><ellipse cx="80" cy="70" rx="50" ry="22" fill="#6B3216"/><path d="M38 64c0-16 20-24 34-16 10 6 8 20-4 23-14 4-30 4-30-7z" fill="#A4562A"/><path d="M78 58c2-16 26-20 38-10 9 9 3 22-12 23-14 1-28-1-26-13z" fill="#B76732"/><path d="M58 76c4-10 24-11 32-3 6 7-3 13-15 13s-21-3-17-10z" fill="#93481F"/><path d="M46 58c5-5 12-6 18-4M88 53c6-5 14-5 20-1" stroke="#E0A064" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M96 78c8-6 20-6 26-2-6 7-18 8-26 2z" fill="#4E9A45"/><circle cx="54" cy="78" r="3" fill="#201008"/><circle cx="92" cy="70" r="3" fill="#201008"/></symbol>
+  <symbol id="d-rice" viewBox="0 0 160 120"><path d="M34 58c0-28 20-44 46-44s46 16 46 44z" fill="#FFFDF4"/><path d="M54 40l6 3M74 26l7 1M96 36l6-3M66 48l7-2M88 50l6 2M108 50l4-4" stroke="#E3DCC4" stroke-width="4" stroke-linecap="round"/><path d="M16 56h128c0 32-24 54-64 54S16 88 16 56z" fill="#3E8E93"/><path d="M28 82c10 18 28 28 52 28s42-10 52-28c-14 9-31 13-52 13s-38-4-52-13z" fill="#2C7378"/><rect x="12" y="50" width="136" height="12" rx="6" fill="#69B4B5"/></symbol>
+  <symbol id="d-fruit" viewBox="0 0 160 120"><path d="M34 74c-6-30 22-54 56-52 30 2 48 24 42 46-6 24-32 38-58 36-22-2-36-12-40-30z" fill="#FFB52E"/><path d="M40 84c10 14 26 14 40 14 22 0 44-12 52-32-2 24-28 40-58 38-16-1-28-8-34-20z" fill="#F08A24"/><path d="M56 46c8-8 20-12 32-11" stroke="#FFE3A0" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M96 24c0-6 3-12 8-15" stroke="#6B4A24" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M102 16c10-12 26-12 36-4-10 10-26 12-36 4z" fill="#4E9A45"/></symbol>
+  <symbol id="d-bread" viewBox="0 0 160 120"><path d="M14 74c0-24 18-38 40-38s38 14 38 36c0 14-16 22-38 22S14 90 14 74z" fill="#D9964B"/><path d="M66 80c0-22 18-36 40-36s40 14 40 36c0 14-18 22-40 22s-40-8-40-22z" fill="#E7AC62"/><path d="M80 66c6-8 16-11 28-10M28 58c5-7 12-10 20-10" stroke="#FBE2B4" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M100 70l4 3M116 66l5 2M122 82l4-2M96 86l5 1" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="d-egg" viewBox="0 0 160 120"><use href="#plate"/><path d="M34 66c4-20 28-26 44-16 20-10 48 2 46 20-2 16-24 20-40 14-22 8-54 2-50-18z" fill="#fff" stroke="#E6E2D2" stroke-width="2"/><ellipse cx="80" cy="64" rx="18" ry="13" fill="#FFB52E"/><path d="M70 60c3-5 9-7 14-6" stroke="#FFE09A" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="d-glass" viewBox="0 0 160 120"><path d="M46 30h68l-10 72c-1 7-6 10-24 10s-23-3-24-10z" fill="#E9F5F3"/><path d="M49 50h62l-3 20H52z" fill="#B48BD0"/><path d="M52 70h56l-2 16H54z" fill="#F2A33A"/><path d="M54 86h52l-2 14c-1 7-6 10-24 10s-23-3-24-10z" fill="#D9412F"/><path d="M42 34c2-20 20-28 38-28s36 8 38 28c-12 8-64 8-76 0z" fill="#fff"/><path d="M58 22c4-6 12-8 18-6 6 6-2 14-10 14-6 0-10-3-8-8z" fill="#9A6BBE"/><path d="M58 44l6 58" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></symbol>
+  <symbol id="d-greens" viewBox="0 0 160 120"><path d="M22 54c0-18 16-24 28-20 6-16 32-20 42-4 18-8 40 2 42 24z" fill="#5FA84C"/><path d="M36 54c4-14 18-18 28-10 8-14 30-12 36 10z" fill="#86C766"/><circle cx="102" cy="46" r="13" fill="#D9412F"/><path d="M94 42c2-4 6-6 10-5" stroke="#F49A8C" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="60" cy="50" r="10" fill="#F5F0D8"/><path d="M12 54h136c0 34-26 56-68 56S12 88 12 54z" fill="#E9C98B"/><path d="M26 80c10 20 30 30 54 30s44-10 54-30c-14 10-32 14-54 14s-40-4-54-14z" fill="#CFA55E"/></symbol>
+  <symbol id="d-fish" viewBox="0 0 160 120"><use href="#plate"/><path d="M26 68c14-24 60-30 88-8l22-14c-2 10-2 24 2 36l-24-10c-30 20-74 16-88-4z" fill="#B0722F"/><path d="M34 74c20 14 54 14 78-2-24 20-62 20-78 2z" fill="#8A531C"/><circle cx="44" cy="64" r="4" fill="#2B1808"/><path d="M62 56l8 20M78 53l8 22M94 55l6 16" stroke="#E0A764" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="d-roll" viewBox="0 0 160 120"><use href="#plate"/><g stroke-linecap="round" fill="none"><path d="M42 80l58-28" stroke="#B5722B" stroke-width="21"/><path d="M42 77l58-28" stroke="#DE9E4C" stroke-width="17"/><path d="M62 90l58-28" stroke="#B5722B" stroke-width="21"/><path d="M62 87l58-28" stroke="#E9B05E" stroke-width="17"/><path d="M50 72l22-10M72 82l26-12" stroke="#FBE0AE" stroke-width="4"/></g></symbol>
+  <symbol id="d-noodles" viewBox="0 0 160 120"><use href="#plate"/><path d="M34 70c0-20 20-34 46-34s46 14 46 34c0 10-20 16-46 16s-46-6-46-16z" fill="#E2A23C"/><path d="M42 68c10-16 30-20 44-12M54 76c6-14 30-20 52-10M70 50c16-2 36 6 42 18M48 56c14 4 26 14 30 24" stroke="#F7CF78" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M60 52c8-6 16-4 20 0-6 6-14 6-20 0z" fill="#4E9A45"/><path d="M94 62c6-6 16-4 18 1-5 5-13 5-18-1z" fill="#E2703A"/></symbol>
+  <symbol id="cloud" viewBox="0 0 240 90"><path d="M24 90C-6 90-6 52 26 54 26 24 66 16 82 36 96-4 160-6 170 38c30-14 56 10 46 30 24 0 24 22 6 22z" fill="#fff"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Mealzy, back to top"><img src="img/mealzy.png" alt="" width="370" height="159"></a>
+    <nav aria-label="Page">
+      <a href="#goal">Your goal</a>
+      <a href="#plan">Plan a day</a>
+      <a href="#install">Install</a>
+      <a href="#team">Team</a>
+    </nav>
+    <a class="btn small" href="https://github.com/enzocrnt/mealzy-app/releases/download/v2.0.0/mealzy-v2.0.0.apk">Download</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="h1">
+    <img class="scene" src="img/scene-day.svg" alt="" width="1920" height="1000">
+    <svg class="cloud c1" aria-hidden="true"><use href="#cloud"/></svg>
+    <svg class="cloud c2" aria-hidden="true"><use href="#cloud"/></svg>
+    <div class="wrap hero-text">
+      <h1 id="h1">Plan your meals <span>around your goal.</span></h1>
+      <p>Mealzy is a free Android app that works out how much to eat in a day, then helps you plan it with food you actually cook.</p>
+      <div class="ctas">
+        <a class="btn" href="https://github.com/enzocrnt/mealzy-app/releases/download/v2.0.0/mealzy-v2.0.0.apk"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download for Android</a>
+        <a class="btn light" href="#goal">Find my daily goal</a>
+      </div>
+    </div>
+    <div class="table">
+      <svg class="dish t1" viewBox="0 0 160 120" aria-hidden="true"><use href="#d-silog"/></svg>
+      <svg class="dish t2" viewBox="0 0 160 120" aria-hidden="true"><use href="#d-fruit"/></svg>
+      <div class="phone"><img src="img/home.webp" width="720" height="1582" alt="Mealzy's Home screen with sample data: 350 kcal eaten and 1,450 left of an 1,800 kcal goal"></div>
+      <svg class="dish t3" viewBox="0 0 160 120" aria-hidden="true"><use href="#d-soup"/></svg>
+      <svg class="dish t4" viewBox="0 0 160 120" aria-hidden="true"><use href="#d-bread"/></svg>
+    </div>
+  </section>
+
+  <section class="goal wrap" id="goal" aria-labelledby="h-goal">
+    <div class="intro">
+      <h2 id="h-goal">How much should you eat in a day?</h2>
+      <p>Mealzy asks you a few questions when you sign up and works it out. Try it here with the same formula.</p>
+      <p class="fine">Nothing you type here is saved or sent.</p>
+    </div>
+    <form class="calc" id="calc" novalidate>
+      <fieldset class="seg"><legend>Gender</legend>
+        <label><input type="radio" name="gender" value="Female" checked><span>Female</span></label>
+        <label><input type="radio" name="gender" value="Male"><span>Male</span></label>
+      </fieldset>
+      <div class="nums">
+        <label for="age">Age<span class="field"><input id="age" name="age" type="number" inputmode="numeric" min="10" max="100" step="1" value="22" aria-describedby="calcError"><i>years</i></span></label>
+        <label for="height">Height<span class="field"><input id="height" name="height" type="number" inputmode="decimal" min="100" max="250" step="any" value="160" aria-describedby="calcError"><i>cm</i></span></label>
+        <label for="weight">Weight<span class="field"><input id="weight" name="weight" type="number" inputmode="decimal" min="30" max="250" step="any" value="55" aria-describedby="calcError"><i>kg</i></span></label>
+      </div>
+      <label for="activity">How active are you?
+        <select id="activity" name="activity">
+          <option value="1.2">Sedentary</option>
+          <option value="1.375" selected>Lightly Active</option>
+          <option value="1.55">Moderately Active</option>
+          <option value="1.725">Active</option>
+          <option value="1.9">Very Active</option>
+        </select></label>
+      <fieldset class="seg"><legend>Goal</legend>
+        <label><input type="radio" name="goal" value="lose"><span>Lose weight</span></label>
+        <label><input type="radio" name="goal" value="maintain" checked><span>Maintain</span></label>
+        <label><input type="radio" name="goal" value="gain"><span>Gain weight</span></label>
+      </fieldset>
+      <fieldset class="seg" id="paceRow" hidden><legend>Pace, in kg a week</legend>
+        <label><input type="radio" name="pace" value="0.25" checked><span>0.25</span></label>
+        <label><input type="radio" name="pace" value="0.5"><span>0.5</span></label>
+        <label><input type="radio" name="pace" value="0.75"><span>0.75</span></label>
+        <label><input type="radio" name="pace" value="1"><span>1</span></label>
+      </fieldset>
+      <p class="error" id="calcError" role="alert"></p>
+      <output class="result" id="result" for="age height weight activity">
+        <span class="big"><b id="kcal">1,759</b> kcal a day</span>
+        <span id="note"></span>
+      </output>
+      <p class="fine">An estimate from the Mifflin-St Jeor formula, not medical advice.</p>
+    </form>
+  </section>
+
+  <section class="plan" id="plan" aria-labelledby="h-plan">
+    <div class="wrap two">
+      <div class="art">
+        <div class="phone tilt"><img src="img/planner.webp" width="720" height="1582" loading="lazy" alt="Mealzy's Planner screen with sample data: a date, a food search, meal types and the meals planned for the day"></div>
+        <svg class="dish p1" viewBox="0 0 160 120" aria-hidden="true"><use href="#d-greens"/></svg>
+        <svg class="dish p2" viewBox="0 0 160 120" aria-hidden="true"><use href="#d-glass"/></svg>
+      </div>
+      <div class="copy">
+        <h2 id="h-plan">Plan it with food you know</h2>
+        <p>Thirty everyday foods are built in and work without internet, from sinigang to pandesal. Search the USDA database for the rest, or add your own.</p>
+        <div class="finder">
+          <label for="food">Search the built-in foods</label>
+          <span class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="food" type="search" placeholder="Try adobo" autocomplete="off"></span>
+          <ul id="foods"></ul>
+          <p class="none" id="noFood" hidden>Not in the built-in list. The app would look it up in the USDA database.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="day wrap" id="day" aria-labelledby="h-day">
+    <div class="copy">
+      <h2 id="h-day">Only what you eat counts</h2>
+      <p>Plans change. Tap Consume once you've eaten a meal, and your day updates.</p>
+      <ul class="meals" id="meals"></ul>
+      <button class="reset" id="reset" type="button">Start over</button>
+    </div>
+    <div class="today">
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86"/><circle id="arc" cx="100" cy="100" r="86" pathLength="100"/></svg>
+        <p><b id="eaten">650</b>kcal eaten</p>
+      </div>
+      <p class="left"><b id="left">1,109</b> <span id="leftWord">kcal left</span></p>
+      <p class="of">Daily goal <b id="ofGoal">1,759 kcal</b></p>
+      <p class="visually-hidden" id="dayStatus" role="status"></p>
+    </div>
+  </section>
+
+  <section class="week" aria-labelledby="h-week">
+    <div class="wrap">
+      <div class="copy">
+        <h2 id="h-week">See how the week went</h2>
+        <p>Calories against your goal, and your weight over time. One heavy day looks smaller next to the other six.</p>
+      </div>
+      <div class="sheets">
+        <img class="s1" src="img/calories.webp" width="900" height="811" loading="lazy" alt="Bar chart from the app with sample data: calories per day for one week, with an average of 1,708 kcal against a goal of 1,800">
+        <img class="s2" src="img/weight.webp" width="900" height="637" loading="lazy" alt="Line chart from the app with sample data: weight from 60.4 to 58.5 kg between November 16 and December 28">
+      </div>
+    </div>
+  </section>
+
+  <section class="offline wrap" aria-labelledby="h-off">
+    <div class="signal" id="signal" data-on="false">
+      <svg viewBox="6 34 514 296" aria-hidden="true">
+        <path class="way" d="M150 220C190 90 300 60 384 96" pathLength="100"/>
+        <path class="sent" d="M150 220C190 90 300 60 384 96" pathLength="100"/>
+        <rect x="50" y="120" width="112" height="196" rx="22" fill="#26351F"/><rect x="58" y="128" width="96" height="180" rx="15" fill="#F7F9F3"/>
+        <rect x="68" y="146" width="76" height="40" rx="10" fill="#4F7942"/><circle cx="87" cy="166" r="9" fill="none" stroke="#E3FFA0" stroke-width="4"/><path d="M104 162h30M104 172h20" stroke="#E3FFA0" stroke-width="4" stroke-linecap="round"/>
+        <rect x="68" y="196" width="76" height="28" rx="9" fill="#D8F0CE"/><rect x="68" y="232" width="76" height="28" rx="9" fill="#D8F0CE"/><rect x="68" y="268" width="76" height="28" rx="9" fill="#D8F0CE"/>
+        <svg x="330" y="50" width="176" height="80" class="acct"><use href="#cloud"/></svg>
+        <path class="tick" d="m398 98 14 14 28-30"/>
+      </svg>
+    </div>
+    <div class="copy">
+      <h2 id="h-off">No signal? Keep planning</h2>
+      <p>Meals and weight are saved on your phone first and sent when you're back online. You need internet to sign in and to search the USDA database.</p>
+      <label class="switch"><input type="checkbox" role="switch" id="net"><span class="track"></span><span>Internet</span></label>
+      <p class="fine" id="netText" aria-live="polite">Off: the meal is saved on the phone.</p>
+    </div>
+  </section>
+
+  <section class="themes" id="themes" data-theme="day" aria-labelledby="h-theme">
+    <img class="scene" src="img/scene-day.svg" alt="" loading="lazy" width="1920" height="1000">
+    <img class="scene night" src="img/scene-night.svg" alt="" loading="lazy" width="1920" height="1000">
+    <div class="wrap">
+      <h2 id="h-theme">From breakfast to midnight snack</h2>
+      <p>Switch between light and dark mode, or let Mealzy follow your phone.</p>
+      <div class="pick" role="group" aria-label="App theme">
+        <button type="button" data-set="day" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+        <button type="button" data-set="night" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+      </div>
+    </div>
+    <div class="phone"><img src="img/home.webp" width="720" height="1582" loading="lazy" alt="Mealzy's Home screen in light mode"><img class="night" src="img/home-dark.webp" width="720" height="1582" loading="lazy" alt="Mealzy's Home screen in dark mode" aria-hidden="true"></div>
+  </section>
+
+  <section class="install wrap" id="install" aria-labelledby="h-inst">
+    <div>
+      <h2 id="h-inst">Get it on your phone</h2>
+      <p>Free, about 4 MB, for Android 8.0 and newer.</p>
+      <ol>
+        <li><b>Download the app</b><span>Open this page on your phone and tap the button.</span></li>
+        <li><b>Allow the install</b><span>Android asks first, because Mealzy isn't on Google Play. Allow installs from your browser.</span></li>
+        <li><b>Make your account</b><span>Answer a few questions and your daily goal is ready.</span></li>
+      </ol>
+      <a class="btn" href="https://github.com/enzocrnt/mealzy-app/releases/download/v2.0.0/mealzy-v2.0.0.apk"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download for Android</a>
+    </div>
+    <figure class="qr"><img src="img/qr.svg" width="220" height="220" loading="lazy" alt="QR code that opens Mealzy's latest release on GitHub"><figcaption>On a computer? Scan this with your phone.</figcaption></figure>
+  </section>
+
+  <section class="team wrap" id="team" aria-labelledby="h-team">
+    <h2 id="h-team">Made by four students</h2>
+    <p>Mealzy is our finals project.</p>
+    <ul>
+      <li><a href="https://github.com/johann-ballesteros">Johann Ballesteros</a></li>
+      <li><a href="https://github.com/cirye-TB">Eyric Bandong</a></li>
+      <li><a href="https://github.com/enzocrnt">Enzo Carnate</a></li>
+      <li><a href="https://github.com/machuu-commits">Matthew Velasco</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <svg class="curve" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C240 0 330 130 720 130S1200 0 1440 0V160H0Z"/></svg>
+  <div class="wrap">
+    <img src="img/mealzy-light.png" alt="Mealzy" width="370" height="159" loading="lazy">
+    <p>Mealzy gives estimates, not medical advice. For a weight goal, talk to a doctor or a registered nutritionist-dietitian. App pictures show sample data.</p>
+    <nav aria-label="Links">
+      <a href="https://github.com/enzocrnt/mealzy-app/releases/latest">Latest release</a>
+      <a href="https://github.com/enzocrnt/mealzy-app">Source on GitHub</a>
+      <a href="https://github.com/enzocrnt/mealzy-app/issues">Report a problem</a>
+    </nav>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
